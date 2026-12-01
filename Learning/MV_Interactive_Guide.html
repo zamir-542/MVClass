@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MVClass — Absolute Beginner Machine Vision Bootcamp (C# OpenCvSharp)</title>
   <script src="./tailwindcss.min.js"></script>
+  <script src="./mv_lessons_data.js"></script>
   <style>
     :root {
       --background: #0b0f17;
@@ -45,16 +46,16 @@
       <div>
         <div class="flex items-center gap-2 flex-wrap">
           <h1 class="font-bold text-sm sm:text-base tracking-tight">MVClass — Machine Vision for Absolute Beginners</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">6 Modules • ~14 hrs • 100% Offline</span>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">6 Modules • 21 Structured Chunks • 100% Offline</span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">Backward Design • Small Chunks • Active Practice • Module Challenges • Live C# Runner</p>
+        <p class="text-xs text-[var(--muted-foreground)]">6-Part Lesson Method: What It Is → Why It Matters → How It Works → Code Breakdown → Common Mistakes → Try It</p>
       </div>
     </div>
 
     <div class="flex items-center gap-3">
       <div class="hidden sm:flex items-center gap-2 bg-[var(--card)] border border-[var(--card-border)] px-3 py-1.5 rounded-lg text-xs">
         <span class="text-[var(--muted-foreground)]">Checkpoints:</span>
-        <span id="progress-text" class="font-mono font-bold text-emerald-400">0 / 15</span>
+        <span id="progress-text" class="font-mono font-bold text-emerald-400">0 / 14</span>
         <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
           <div id="progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
         </div>
@@ -78,7 +79,7 @@
       <nav id="module-list" class="flex lg:flex-col overflow-x-auto lg:overflow-y-auto custom-scroll p-2.5 gap-2 max-h-48 lg:max-h-[calc(100vh-110px)]"></nav>
     </aside>
 
-    <!-- Main Module Content -->
+    <!-- Main Module Workspace -->
     <main class="flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 space-y-6 max-w-7xl mx-auto w-full">
 
       <!-- 1. Module Header: Prerequisite Bridge + Backward Design Objectives -->
@@ -94,72 +95,95 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-          <!-- Prerequisite Bridge (5 cols) -->
           <div class="md:col-span-5 p-4 rounded-lg bg-sky-500/10 border border-sky-500/30 space-y-1.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-              <span>🌉</span> Prerequisite Bridge (Why This Comes Next)
-            </div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">🌉 Prerequisite Bridge</div>
             <p id="mod-bridge" class="text-xs sm:text-sm leading-relaxed"></p>
           </div>
-
-          <!-- Measurable Learning Objectives (7 cols) -->
           <div class="md:col-span-7 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-              <span>🎯</span> Learning Objectives (What You Will Be Able To Do)
-            </div>
-            <ol id="mod-objectives" class="text-xs sm:text-sm space-y-1.5 list-decimal pl-4 leading-relaxed"></ol>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">🎯 Measurable Learning Objectives</div>
+            <ol id="mod-objectives" class="text-xs sm:text-sm space-y-1 list-decimal pl-4 leading-relaxed"></ol>
           </div>
         </div>
       </section>
 
-      <!-- 2. Small-Chunk Tabs + Active Practice + Visual Sandbox -->
+      <!-- 2. Chunk Selector Bar + Full 6-Part Lesson Reader -->
+      <section class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
+          <div>
+            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><span>🧩</span> Small-Chunk Lesson Reader</h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Select one chunk at a time. Every chunk follows the exact 6-part structure below.</p>
+          </div>
+          <div id="chunk-tabs" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <h4 id="chunk-title" class="text-lg sm:text-xl font-bold text-sky-400"></h4>
+
+        <!-- THE 6-PART LESSON GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- PART 1: WHAT IT IS -->
+          <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">1</span>
+              What It Is (Plain English + Analogy)
+            </div>
+            <p id="p1-what" class="text-xs sm:text-sm leading-relaxed"></p>
+          </div>
+
+          <!-- PART 2: WHY IT MATTERS -->
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">2</span>
+              Why It Matters (Factory Problem Solved)
+            </div>
+            <p id="p2-why" class="text-xs sm:text-sm leading-relaxed"></p>
+          </div>
+
+          <!-- PART 3: HOW IT WORKS -->
+          <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center font-mono text-[11px]">3</span>
+              How It Works (Step-by-Step Logic Before Code)
+            </div>
+            <ol id="p3-how" class="text-xs sm:text-sm space-y-1.5 list-decimal pl-4 leading-relaxed"></ol>
+          </div>
+
+          <!-- PART 5: COMMON MISTAKES -->
+          <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center font-mono text-[11px]">5</span>
+              Common Mistakes (Beginner Traps & Fixes)
+            </div>
+            <ul id="p5-mistakes" class="text-xs sm:text-sm space-y-1.5 list-disc pl-4 leading-relaxed"></ul>
+          </div>
+
+          <!-- PART 4: CODE BREAKDOWN (Full Width) -->
+          <div class="md:col-span-2 p-4 rounded-xl bg-[var(--background)] border border-sky-500/30 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">4</span>
+              Code Breakdown (Minimal C# Snippet — Every Line & Parameter Explained)
+            </div>
+            <pre id="p4-snippet" class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3.5 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed"></pre>
+            <div id="p4-lines" class="space-y-1.5 text-xs sm:text-sm"></div>
+          </div>
+
+          <!-- PART 6: TRY IT (Full Width) -->
+          <div class="md:col-span-2 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">6</span>
+              Try It (Hands-On Task + Expected Output)
+            </div>
+            <p id="p6-task" class="text-xs sm:text-sm font-medium leading-relaxed"></p>
+            <div class="p-2.5 rounded-lg bg-[var(--code-bg)] border border-emerald-500/30 font-mono text-xs text-emerald-300">
+              <span class="text-slate-400">Expected Output: </span><span id="p6-expected"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Interactive Visual Sandbox (Left) + Quick Self-Check & Beginner Checkpoints (Right) -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-
-        <!-- Left (6 cols): Small-Chunk Lesson Card & Active Practice -->
-        <section class="xl:col-span-6 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-lg">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2.5">
-              <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><span>🧩</span> Small Chunks & Module Challenge</h3>
-              <span class="text-[11px] font-mono text-[var(--muted-foreground)]">One concept at a time</span>
-            </div>
-
-            <!-- Chunk Selector Pills -->
-            <div id="chunk-tabs" class="flex flex-wrap gap-1.5"></div>
-
-            <!-- Active Chunk Content -->
-            <div class="space-y-3 pt-1">
-              <h4 id="chunk-title" class="text-base font-bold text-sky-400"></h4>
-              <div id="chunk-concept" class="p-3.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs sm:text-sm leading-relaxed"></div>
-
-              <!-- Hands-On Active Practice Task -->
-              <div class="p-3.5 rounded-lg bg-amber-500/10 border border-amber-500/30 space-y-1">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">🛠️ Hands-On Practice Task</div>
-                <p id="chunk-task" class="text-xs sm:text-sm leading-relaxed"></p>
-              </div>
-
-              <!-- Quick Self-Check -->
-              <div class="p-3.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30 space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">🧠 Quick Self-Check</span>
-                  <button onclick="toggleSelfCheck()" id="btn-selfcheck" class="px-2.5 py-1 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer">Reveal Answer</button>
-                </div>
-                <p id="chunk-check-q" class="text-xs sm:text-sm font-medium"></p>
-                <p id="chunk-check-a" class="hidden p-2.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm text-emerald-300"></p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Beginner Checkpoint (Persisted) -->
-          <div class="pt-3 border-t border-[var(--card-border)] space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-              <span>✅</span> Beginner Checkpoint — Ready for the Next Module?
-            </div>
-            <div id="mod-checkpoints" class="space-y-1.5 text-xs sm:text-sm"></div>
-          </div>
-        </section>
-
-        <!-- Right (6 cols): Interactive Visual Sandbox -->
-        <section class="xl:col-span-6 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-lg">
+        <section class="xl:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-lg">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -167,14 +191,33 @@
             </div>
             <span id="lab-subtitle" class="text-xs font-mono text-sky-400"></span>
           </div>
-
           <div id="lab-controls" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-2 text-xs"></div>
-          <div id="lab-stage" class="bg-[#070a10] border border-[var(--card-border)] rounded-lg p-3 flex flex-col items-center justify-center min-h-[250px] overflow-x-auto"></div>
+          <div id="lab-stage" class="bg-[#070a10] border border-[var(--card-border)] rounded-lg p-3 flex flex-col items-center justify-center min-h-[240px] overflow-x-auto"></div>
           <pre id="lab-readout" class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3 rounded-lg border border-slate-800 overflow-x-auto whitespace-pre-wrap"></pre>
+        </section>
+
+        <section class="xl:col-span-5 flex flex-col gap-5">
+          <!-- Quick Self-Check -->
+          <div class="bg-[var(--card)] border border-indigo-500/40 rounded-xl p-5 space-y-3 shadow-lg">
+            <div class="flex items-center justify-between gap-2 border-b border-indigo-500/20 pb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">🧠 Quick Self-Check</span>
+              <button onclick="toggleSelfCheck()" id="btn-selfcheck" class="px-2.5 py-1 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer">Reveal Answer</button>
+            </div>
+            <p id="chunk-check-q" class="text-xs sm:text-sm font-medium leading-relaxed"></p>
+            <p id="chunk-check-a" class="hidden p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm text-emerald-300 leading-relaxed"></p>
+          </div>
+
+          <!-- Beginner Checkpoint -->
+          <div class="bg-[var(--card)] border border-emerald-500/30 rounded-xl p-5 space-y-3 shadow-lg flex-1">
+            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-emerald-500/20 pb-2">
+              ✅ Beginner Checkpoint — Ready for Next Module?
+            </div>
+            <div id="mod-checkpoints" class="space-y-2 text-xs sm:text-sm"></div>
+          </div>
         </section>
       </div>
 
-      <!-- 3. Zero Copy-Paste Live C# Runner & Real OpenCvSharp Image Gallery -->
+      <!-- 4. Zero Copy-Paste Live C# Runner & Real OpenCvSharp Image Gallery -->
       <section class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 space-y-4 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-3">
           <div class="flex items-center gap-2.5">
@@ -184,7 +227,7 @@
                 <h3 id="editor-heading" class="font-bold text-sm sm:text-base">Live C# Runner (Zero Copy-Paste)</h3>
                 <span id="vs-bridge-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-700 text-slate-300">Checking Bridge...</span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">Clicking any Chunk or Module Challenge tab above loads its runnable C# code right here!</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Edit the code for Part 6 ("Try It") right here and click Run — real `.NET 10` console output + OpenCV images appear below!</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -235,1071 +278,11 @@
   </div>
 
 <script>
-// ============================================================================
-// 6-MODULE BACKWARD-DESIGN SYLLABUS (SMALL CHUNKS + SELF-CHECKS + CHALLENGES)
-// ============================================================================
-const MODULES = [
-  {
-    id: 1,
-    pacing: "1.5–2 hours",
-    title: "How Computers 'See' Images (The Pixel Grid)",
-    bridge: "You already know how to read an Excel spreadsheet using row and column numbers. To a computer, a photo is just a giant spreadsheet where every cell holds a brightness number from 0 (black) to 255 (white).",
-    objectives: [
-      "Load an image into a Mat and guard against missing files with img.Empty().",
-      "Create a synthetic BGR image and read exact (B, G, R) values using img.At<Vec3b>(y, x).",
-      "Modify brightness safely with saturating arithmetic (Cv2.Add) instead of 8-bit byte overflow."
-    ],
-    checkpoints: [
-      "I can explain the difference between new Point(x, y) and img.At<Vec3b>(y, x).",
-      "I can predict the colour of any Scalar(B, G, R) before running my code."
-    ],
-    chunks: [
-      {
-        tab: "1.1 Mat & Empty()",
-        title: "Chunk 1.1 — Loading Images & the Empty() Safety Guard",
-        concept: "Every OpenCV image lives in a <code>Mat</code> (Matrix) where <code>img.Rows</code> = height and <code>img.Cols</code> = width. If a file path is wrong, <code>Cv2.ImRead</code> does <strong>not</strong> crash—it returns an empty 0×0 Mat. Checking <code>if (img.Empty())</code> prevents a factory line from passing uninspected parts.",
-        task: "Run the C# code below to load Learning\\crop_1.png and print its pixel dimensions. Then change crop_1.png to missing.png and run again to verify your safety guard catches it cleanly!",
-        q: "Why must a factory inspection program check if (img.Empty()) before running measurements?",
-        a: "Because Cv2.ImRead fails silently and returns a 0×0 Mat. Without Empty(), a dropped camera frame or wrong path causes a crash later—or worse, skips inspection and passes a defective part!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        string path = @"Learning\\crop_1.png";
-        Mat img = Cv2.ImRead(path, ImreadModes.Color);
-
-        // Safety guard: wrong path = empty Mat, not an exception!
-        if (img.Empty())
-        {
-            Console.WriteLine("SAFE STOP: Failed to load image. Check the path!");
-            return;
-        }
-
-        Console.WriteLine($"Loaded! Width = {img.Cols}, Height = {img.Rows}");
-        Console.WriteLine($"Total pixels = {img.Cols * img.Rows}");
-
-        Cv2.ImShow("Chunk 1.1 - Loaded Image", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "1.2 BGR & (y, x)",
-        title: "Chunk 1.2 — BGR Colour Order & Reading Pixels (y, x)",
-        concept: "OpenCV stores colour channels as <strong>Blue, Green, Red (BGR)</strong>—not RGB! So <code>new Scalar(0, 0, 255)</code> is pure Red. Also, <code>img.At&lt;Vec3b&gt;(y, x)</code> takes <strong>Row (y) first</strong> and <strong>Column (x) second</strong>.",
-        task: "Run the code to read the red square and green circle pixels. Then try changing new Scalar(0, 0, 255) to new Scalar(255, 0, 0) and see what colour appears!",
-        q: "What colour does new Scalar(255, 0, 0) draw in OpenCV, and what happens if you pass (x, y) into At<Vec3b>?",
-        a: "Scalar(255, 0, 0) is pure BLUE (B=255). Passing (x, y) swaps row and column, reading the wrong spot on the image (or crashing if x >= img.Rows)!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Rectangle(img, new Point(40, 100), new Point(140, 200), new Scalar(0, 0, 255), -1); // Red
-        Cv2.Circle(img,    new Point(250, 150), 50,                 new Scalar(0, 200, 0), -1); // Green
-
-        Vec3b redPx   = img.At<Vec3b>(150, 90);  // row y=150, col x=90
-        Vec3b greenPx = img.At<Vec3b>(150, 250); // row y=150, col x=250
-
-        Console.WriteLine($"Red Square  : B={redPx.Item0} G={redPx.Item1} R={redPx.Item2}");
-        Console.WriteLine($"Green Circle: B={greenPx.Item0} G={greenPx.Item1} R={greenPx.Item2}");
-
-        Cv2.ImShow("Chunk 1.2 - BGR Shapes", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "1.3 Safe Brightness",
-        title: "Chunk 1.3 — Safe Brightness vs. 8-Bit Byte Overflow",
-        concept: "A byte only holds <code>0..255</code>. In plain C#, <code>(byte)(200 + 100)</code> wraps around to <code>44</code> (turning bright highlights dark!). OpenCV's <code>Cv2.Add</code> clamps safely at <code>255</code>.",
-        task: "Run the code to compare C# byte wrap-around (44) against OpenCV Cv2.Add (+100). Notice how clamping R at 255 while B and G rise to 100 turns pure red into pastel pink!",
-        q: "If a pixel is (B=0, G=0, R=255) and you add Scalar(100, 100, 100), why does the red square turn pastel pink?",
-        a: "Red is already at the ceiling (255) and clamps at 255, while Blue and Green jump from 0 to 100—adding white/pink washout to the red!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        byte a = 200;
-        byte wrapped = unchecked((byte)(a + 100));
-        Console.WriteLine($"Plain C# byte 200 + 100 = {wrapped} (OVERFLOW BUG!)");
-
-        Mat img = new Mat(240, 320, MatType.CV_8UC3, new Scalar(60, 60, 60));
-        Cv2.Rectangle(img, new Point(40, 60), new Point(140, 180), new Scalar(0, 0, 255), -1);
-
-        Mat bright = new Mat();
-        Cv2.Add(img, new Scalar(100, 100, 100), bright);
-        Vec3b p = bright.At<Vec3b>(120, 90);
-        Console.WriteLine($"OpenCV Clamped Red + 100 => B={p.Item0} G={p.Item1} R={p.Item2} (Clamped safely at 255!)");
-
-        Cv2.ImShow("Original", img);
-        Cv2.ImShow("Bright +100 (Clamped)", bright);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 1 Challenge",
-        isChallenge: true,
-        title: "Module 1 Challenge — Traffic Light Pixel Verifier",
-        concept: "Combine everything in Module 1: build a 300×150 dark traffic light housing with Red, Yellow, and Green circles stacked vertically, then write <code>VerifyLight(Mat img, int x, int y, string expected)</code> to check each light's exact BGR numbers!",
-        task: "Run the Module 1 Challenge below. Then try breaking the Yellow light (e.g., change its R value to 0 so it becomes pure green) and confirm the verifier catches the defect!",
-        q: "Why does Yellow require both Green=255 and Red=255 in BGR — Scalar(0, 255, 255)?",
-        a: "Digital screens use additive light mixing (Red + Green light = Yellow). Since OpenCV orders channels (B, G, R), Yellow is (0, 255, 255).",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 1 CHALLENGE: Traffic Light Pixel Verifier
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 150, MatType.CV_8UC3, new Scalar(30, 30, 30));
-        Cv2.Circle(img, new Point(75,  60), 32, new Scalar(0, 0, 255), -1);   // Top: Red
-        Cv2.Circle(img, new Point(75, 150), 32, new Scalar(0, 255, 255), -1); // Mid: Yellow (G+R)
-        Cv2.Circle(img, new Point(75, 240), 32, new Scalar(0, 220, 0), -1);   // Bot: Green
-
-        VerifyLight(img, 75,  60, "RED",    0,   0, 255);
-        VerifyLight(img, 75, 150, "YELLOW", 0, 255, 255);
-        VerifyLight(img, 75, 240, "GREEN",  0, 220,   0);
-
-        Cv2.ImShow("Module 1 Challenge - Traffic Light", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void VerifyLight(Mat img, int x, int y, string name, byte expB, byte expG, byte expR)
-    {
-        Vec3b p = img.At<Vec3b>(y, x); // row y FIRST, col x SECOND!
-        bool ok = (p.Item0 == expB && p.Item1 == expG && p.Item2 == expR);
-        Console.WriteLine($"{name,-6} at ({x},{y}): B={p.Item0,3} G={p.Item1,3} R={p.Item2,3} => {(ok ? name + " OK" : name + " NG!")}");
-    }
-}`
-      }
-    ]
-  },
-
-  {
-    id: 2,
-    pacing: "2–2.5 hours",
-    title: "Focusing Where It Matters (Grayscale, Channels, ROI & HSV)",
-    bridge: "In Module 1, you read single pixels one by one. Real conveyor images have millions of pixels and messy backgrounds—so now you will ignore clutter with ROIs, simplify colour into 1 channel, and detect colours reliably under shadows using HSV.",
-    objectives: [
-      "Convert BGR to grayscale and select the single Cv2.Split channel with the best part contrast.",
-      "Crop a zero-copy Region of Interest (Rect) and build an OK/NG presence check with Cv2.Mean.",
-      "Segment a coloured object under shadows using BGR2HSV, Cv2.InRange, and Cv2.CountNonZero."
-    ],
-    checkpoints: [
-      "I can create an ROI without accidentally mutating the pixels I am measuring.",
-      "I can explain why HSV survives factory shadows better than BGR."
-    ],
-    chunks: [
-      {
-        tab: "2.1 Gray & Split",
-        title: "Chunk 2.1 — Grayscale & Channel Splitting (Cv2.Split)",
-        concept: "Grayscale uses 1 byte per pixel (3× faster): <code>Gray = 0.114·B + 0.587·G + 0.299·R</code>. Sometimes a red part looks dim in grayscale (76), but splitting channels with <code>Cv2.Split(img)</code> makes it jump to <code>255</code> in the Red channel (<code>ch[2]</code>)!",
-        task: "Run the code to compare the Red square's brightness in standard Grayscale (76) vs. the Red channel ch[2] (255).",
-        q: "Why do you use At<byte>(y, x) instead of At<Vec3b>(y, x) on a grayscale or split-channel image?",
-        a: "Because a grayscale or single split channel has only 1 channel (1 byte per pixel), whereas Vec3b is for 3-channel BGR images.",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Rectangle(img, new Point(40, 100), new Point(140, 200), new Scalar(0, 0, 255), -1);
-        Cv2.Circle(img,    new Point(250, 150), 50,                 new Scalar(0, 200, 0), -1);
-
-        Mat gray = new Mat();
-        Cv2.CvtColor(img, gray, ColorConversionCodes.BGR2GRAY);
-        Mat[] ch = Cv2.Split(img); // ch[0]=B, ch[1]=G, ch[2]=R
-
-        Console.WriteLine($"Red part in Grayscale : {gray.At<byte>(150, 90)} (hard to separate from 50)");
-        Console.WriteLine($"Red part in Red ch[2] : {ch[2].At<byte>(150, 90)} (HUGE contrast: 255 vs 50!)");
-
-        Cv2.ImShow("Grayscale", gray);
-        Cv2.ImShow("Red Channel ch[2]", ch[2]);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "2.2 ROI & Mean",
-        title: "Chunk 2.2 — Region of Interest (ROI) & Average Colour",
-        concept: "An ROI is a rectangle <code>new Rect(x, y, width, height)</code> around where a part should sit. <code>new Mat(img, box)</code> is a zero-copy window into the same memory. Measure <code>Cv2.Mean(roi)</code> BEFORE drawing any visual boxes!",
-        task: "Run the code to inspect the green circle ROI. Then shift box X from 200 to 10 (empty belt) and confirm it outputs PART MISSING (NG).",
-        q: "Why should you measure Cv2.Mean(roi) before drawing a yellow diagnostic rectangle onto img?",
-        a: "Because Mat roi = new Mat(img, box) shares memory with img! Drawing yellow pixels on the border changes the pixel averages inside the ROI.",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Circle(img, new Point(250, 150), 50, new Scalar(0, 200, 0), -1);
-
-        Rect box = new Rect(200, 100, 100, 100);
-        Mat roi = new Mat(img, box); // Zero-copy view
-        Scalar mean = Cv2.Mean(roi); // Measure BEFORE drawing!
-
-        bool ok = mean.Val1 > 100;
-        Console.WriteLine($"ROI Mean => B={mean.Val0:F1} G={mean.Val1:F1} R={mean.Val2:F1} => {(ok ? "PART OK" : "PART MISSING (NG)")}");
-
-        Cv2.Rectangle(img, box, ok ? new Scalar(0, 255, 0) : new Scalar(0, 0, 255), 2);
-        Cv2.ImShow("ROI Inspection", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "2.3 HSV Mask",
-        title: "Chunk 2.3 — Colour Detection in HSV (Cv2.InRange)",
-        concept: "HSV separates <strong>Hue</strong> (colour, 0–179 in OpenCV) from <strong>Saturation</strong> (richness) and <strong>Value</strong> (brightness). Shadows change Value, but Hue stays steady! Red wraps around 0 and 179, so combine two masks with <code>Cv2.BitwiseOr</code>.",
-        task: "Run the code to detect the Green circle with H: 40..85. Then change the range to H: 100..130 to detect the Blue square instead!",
-        q: "What goes wrong if you set minimum Saturation (S) to 0 in Cv2.InRange?",
-        a: "Grey/black background pixels have almost zero colour but random noisy Hue numbers—so setting S_min=0 causes background shadows to falsely match your colour mask!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Circle(img,    new Point(130, 150), 50,                  new Scalar(0, 200, 0), -1);   // Green
-        Cv2.Rectangle(img, new Point(240, 100), new Point(340, 200), new Scalar(255, 120, 0), -1); // Blue
-
-        Mat hsv = new Mat(), mask = new Mat();
-        Cv2.CvtColor(img, hsv, ColorConversionCodes.BGR2HSV);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60), new Scalar(85, 255, 255), mask);
-
-        int px = Cv2.CountNonZero(mask);
-        Console.WriteLine($"Matched pixels: {px} => {(px > 1000 ? "PART FOUND" : "NO PART")}");
-
-        Cv2.ImShow("Original", img);
-        Cv2.ImShow("HSV Mask", mask);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 2 Challenge",
-        isChallenge: true,
-        title: "Module 2 Challenge — Bottle Cap Colour Sorter",
-        concept: "Combine ROIs + HSV + Red wrap-around (<code>BitwiseOr</code>) into a real 3-slot Bottle Cap Colour Sorter! Inspect Left, Center, and Right slots and classify each cap as <strong>RED CAP</strong>, <strong>GREEN CAP</strong>, <strong>BLUE CAP</strong>, or <strong>EMPTY</strong>.",
-        task: "Run the sorter below and inspect the annotated image. Try deleting one of the Cv2.Circle lines and re-run to watch that slot automatically report EMPTY!",
-        q: "Why do we need TWO InRange calls joined with BitwiseOr to detect the Red Cap?",
-        a: "Because Red sits at the wrap-around seam of the 0–179 Hue wheel (H = 0..10 AND H = 170..179).",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 2 CHALLENGE: 3-Slot Bottle Cap Colour Sorter (ROI + HSV)
-class Program
-{
-    static void Main()
-    {
-        Mat belt = new Mat(240, 420, MatType.CV_8UC3, new Scalar(45, 45, 45));
-        Cv2.Circle(belt, new Point(75,  120), 38, new Scalar(0, 0, 240), -1);   // Slot 1: Red Cap
-        Cv2.Circle(belt, new Point(210, 120), 38, new Scalar(0, 200, 0), -1);   // Slot 2: Green Cap
-        Cv2.Circle(belt, new Point(345, 120), 38, new Scalar(240, 120, 0), -1); // Slot 3: Blue Cap
-
-        Rect[] slots = { new Rect(25, 70, 100, 100), new Rect(160, 70, 100, 100), new Rect(295, 70, 100, 100) };
-        Mat display = belt.Clone();
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            string label = ClassifyCap(new Mat(belt, slots[i]));
-            Console.WriteLine($"Slot {i + 1}: {label}");
-            Cv2.Rectangle(display, slots[i], new Scalar(0, 255, 255), 2);
-            Cv2.PutText(display, label, new Point(slots[i].X, slots[i].Y - 8),
-                        HersheyFonts.HersheySimplex, 0.55, Scalar.White, 2);
-        }
-
-        Cv2.ImShow("Module 2 Challenge - Cap Sorter", display);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static string ClassifyCap(Mat roi)
-    {
-        Mat hsv = new Mat();
-        Cv2.CvtColor(roi, hsv, ColorConversionCodes.BGR2HSV);
-
-        Mat r1 = new Mat(), r2 = new Mat(), rMask = new Mat(), gMask = new Mat(), bMask = new Mat();
-        Cv2.InRange(hsv, new Scalar(0, 80, 60),   new Scalar(10, 255, 255),  r1);
-        Cv2.InRange(hsv, new Scalar(170, 80, 60), new Scalar(179, 255, 255), r2);
-        Cv2.BitwiseOr(r1, r2, rMask);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60),  new Scalar(85, 255, 255),  gMask);
-        Cv2.InRange(hsv, new Scalar(100, 80, 60), new Scalar(130, 255, 255), bMask);
-
-        if (Cv2.CountNonZero(rMask) > 1000) return "RED CAP";
-        if (Cv2.CountNonZero(gMask) > 1000) return "GREEN CAP";
-        if (Cv2.CountNonZero(bMask) > 1000) return "BLUE CAP";
-        return "EMPTY";
-    }
-}`
-      }
-    ]
-  },
-
-  {
-    id: 3,
-    pacing: "2–2.5 hours",
-    title: "Cleaning Real-World Camera Noise",
-    bridge: "Modules 1–2 used crisp, computer-drawn images. Real industrial cameras suffer from heat grain and dust specks—so before measuring a real part, you must diagnose the noise type and pick the exact filter that cleans it without ruining edges.",
-    objectives: [
-      "Diagnose Gaussian grain vs. Salt-and-Pepper spikes using Cv2.MeanStdDev and extreme pixel counts in a flat ROI.",
-      "Calculate a 3×3 Mean filter vs. 3×3 Median filter by hand on a 5×5 matrix.",
-      "Choose between GaussianBlur, MedianBlur, and BilateralFilter using noise-left and edge-sharpness scores."
-    ],
-    checkpoints: [
-      "I know why MedianBlur is the first choice for Salt & Pepper noise.",
-      "I can justify a filter choice using two numbers: noise left (std) and edge sharpness."
-    ],
-    chunks: [
-      {
-        tab: "3.1 Measure Noise",
-        title: "Chunk 3.1 — Measuring Noise (Gaussian vs. Salt & Pepper)",
-        concept: "Both Gaussian grain (σ=20) and 2% Salt & Pepper produce nearly the SAME <code>std ≈ 20</code> in a flat ROI! You tell them apart by counting extreme pixels (<code>>= 250</code> or <code><= 5</code>).",
-        task: "Run the code and compare the std vs. extreme pixel counts for Gaussian vs. Salt & Pepper inside the flat 60×60 ROI.",
-        q: "Why will measuring std on an ROI that crosses a part edge give a misleading noise reading?",
-        a: "Because a part edge jumps from 60 to 180—creating a huge standard deviation even when the image has zero noise!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-
-        Mat gauss = AddGaussian(clean, 20);
-        Mat sp    = AddSaltPepper(clean, 0.02);
-        Rect flat = new Rect(20, 20, 60, 60); // Empty flat background ONLY
-
-        Diagnose("Gaussian (s=20)", gauss, flat);
-        Diagnose("Salt&Pepper 2%",  sp,    flat);
-
-        Cv2.ImShow("Gaussian Grain", gauss);
-        Cv2.ImShow("Salt & Pepper", sp);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void Diagnose(string name, Mat img, Rect flat)
-    {
-        Mat roi = new Mat(img, flat);
-        Cv2.MeanStdDev(roi, out _, out Scalar std);
-        Mat hi = new Mat(), lo = new Mat();
-        Cv2.InRange(roi, new Scalar(250), new Scalar(255), hi);
-        Cv2.InRange(roi, new Scalar(0),   new Scalar(5),   lo);
-        Console.WriteLine($"{name,-16} | std={std.Val0,5:F1} | >=250: {Cv2.CountNonZero(hi),3} | <=5: {Cv2.CountNonZero(lo),3}");
-    }
-
-    static Mat AddGaussian(Mat s, double sig) { Mat f=new(), n=new(s.Size(),MatType.CV_32F), d=new(); s.ConvertTo(f,MatType.CV_32F); Cv2.Randn(n,new Scalar(0),new Scalar(sig)); Cv2.Add(f,n,f); f.ConvertTo(d,MatType.CV_8U); return d; }
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      },
-      {
-        tab: "3.2 5×5 Convolution",
-        title: "Chunk 3.2 — Kernels & Convolution by Hand (5×5 Grid)",
-        concept: "A 3×3 Mean filter averages 9 neighbours: eight <code>10</code>s + one <code>255</code> spike = <code>335 / 9 = 37</code> (smears the spike!). A 3×3 Median filter sorts all 9 values and picks the 5th value = <code>10</code> (erases the spike completely!).",
-        task: "Run the 5×5 matrix code and verify that MedianBlur completely deletes the 255 spike while keeping the 10→200 edge sharp!",
-        q: "Why does a 3×3 Mean filter smear a 255 spike into a 37 smudge while MedianBlur erases it completely?",
-        a: "Mean averages the extreme outlier into its neighbours, while Median sorts the 9 numbers and discards the extreme outlier at the end of the sorted list.",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        byte[,] data = {
-            { 10, 10,  10, 200, 200 },
-            { 10, 10,  10, 200, 200 },
-            { 10, 255, 10, 200, 200 }, // 255 spike!
-            { 10, 10,  10, 200, 200 },
-            { 10, 10,  10, 200, 200 }
-        };
-        Mat src = new(5, 5, MatType.CV_8UC1);
-        for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++) src.Set<byte>(y, x, data[y, x]);
-
-        Mat mean = new(), med = new();
-        Cv2.Blur(src, mean, new Size(3, 3));
-        Cv2.MedianBlur(src, med, 3);
-
-        Print("Mean 3x3 (Smears spike to 37 & blurs edge)", mean);
-        Print("Median 3 (Erases spike & keeps 10->200 edge!)", med);
-    }
-
-    static void Print(string title, Mat m)
-    {
-        Console.WriteLine($"--- {title} ---");
-        for (int y = 0; y < m.Rows; y++) { for (int x = 0; x < m.Cols; x++) Console.Write($"{m.At<byte>(y, x),5}"); Console.WriteLine(); }
-    }
-}`
-      },
-      {
-        tab: "3.3 Filter Benchmark",
-        title: "Chunk 3.3 — Gaussian vs. Median vs. Bilateral",
-        concept: "<strong>Median</strong> wins on Salt & Pepper. <strong>Gaussian</strong> is fastest for grain, but softens edges. <strong>Bilateral</strong> smooths flat areas while preserving sharp edges—at higher CPU cost.",
-        task: "Run the benchmark to see Noise Left vs. Edge Jump for all 3 filters on a Salt & Pepper image.",
-        q: "What danger happens if you use a huge 15×15 blur kernel to make an image 'extra clean'?",
-        a: "Large kernels round off corners and erase real small defects (like a 3-pixel-wide scratch or crack)!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Mat noisy = AddSaltPepper(clean, 0.02);
-
-        Mat g = new(), m = new(), b = new();
-        Cv2.GaussianBlur(noisy, g, new Size(5, 5), 0);
-        Cv2.MedianBlur(noisy, m, 5);
-        Cv2.BilateralFilter(noisy, b, 9, 75, 75);
-
-        Score("No Filter",   noisy);
-        Score("Gaussian 5",  g);
-        Score("Median 5",    m);
-        Score("Bilateral 9", b);
-
-        Cv2.ImShow("Noisy", noisy);
-        Cv2.ImShow("Median 5 (Clean)", m);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void Score(string name, Mat img)
-    {
-        Cv2.MeanStdDev(new Mat(img, new Rect(20, 20, 60, 60)), out _, out Scalar std);
-        double jump = 0; for (int y = 100; y <= 140; y++) jump += img.At<byte>(y, 100) - img.At<byte>(y, 99);
-        Console.WriteLine($"{name,-12} | Noise Std={std.Val0,5:F1} | Edge Jump={jump / 41,5:F1} / 120");
-    }
-
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      },
-      {
-        tab: "🏆 Module 3 Challenge",
-        isChallenge: true,
-        title: "Module 3 Challenge — Auto-Noise Diagnostic & Cleaner",
-        concept: "Build an intelligent pre-processor that inspects a flat ROI on an unknown noisy image, automatically diagnoses whether the dominant noise is <strong>Salt & Pepper</strong> or <strong>Gaussian Grain</strong>, and applies the best matching filter automatically!",
-        task: "Run the Auto-Noise Cleaner on both test images (Frame A = Salt & Pepper, Frame B = Gaussian Grain) and verify it picks MedianBlur for Frame A and BilateralFilter for Frame B!",
-        q: "How does the AutoCleaner tell Salt & Pepper apart from Gaussian Grain automatically?",
-        a: "By counting extreme pixels (>= 250 or <= 5) inside the flat background ROI: Salt & Pepper produces dozens of extreme spikes, while Gaussian produces almost none!",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 3 CHALLENGE: Auto-Noise Diagnostic & Cleaner
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Cv2.Circle(clean, new Point(200, 150), 30, new Scalar(60), -1);
-
-        AutoClean("FrameA_SaltPepper", AddSaltPepper(clean, 0.02));
-        AutoClean("FrameB_Gaussian",   AddGaussian(clean, 18));
-
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void AutoClean(string name, Mat noisy)
-    {
-        Rect flat = new Rect(20, 20, 60, 60);
-        Mat roi = new Mat(noisy, flat), hi = new(), lo = new();
-        Cv2.MeanStdDev(roi, out _, out Scalar beforeStd);
-        Cv2.InRange(roi, new Scalar(250), new Scalar(255), hi);
-        Cv2.InRange(roi, new Scalar(0),   new Scalar(5),   lo);
-        int extremes = Cv2.CountNonZero(hi) + Cv2.CountNonZero(lo);
-
-        Mat cleaned = new();
-        string chosen;
-        if (extremes > 10)
-        {
-            chosen = "MedianBlur(5) [Salt & Pepper detected]";
-            Cv2.MedianBlur(noisy, cleaned, 5);
-        }
-        else
-        {
-            chosen = "BilateralFilter(9) [Gaussian grain detected]";
-            Cv2.BilateralFilter(noisy, cleaned, 9, 75, 75);
-        }
-
-        Cv2.MeanStdDev(new Mat(cleaned, flat), out _, out Scalar afterStd);
-        Console.WriteLine($"{name,-18} | Extremes={extremes,3} | {chosen,-44} | Std: {beforeStd.Val0:F1} -> {afterStd.Val0:F1}");
-        Cv2.ImShow($"{name}_Cleaned", cleaned);
-    }
-
-    static Mat AddGaussian(Mat s, double sig) { Mat f=new(), n=new(s.Size(),MatType.CV_32F), d=new(); s.ConvertTo(f,MatType.CV_32F); Cv2.Randn(n,new Scalar(0),new Scalar(sig)); Cv2.Add(f,n,f); f.ConvertTo(d,MatType.CV_8U); return d; }
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      }
-    ]
-  },
-
-  {
-    id: 4,
-    pacing: "2.5–3 hours",
-    title: "Mastering Lighting, Histograms & Binary Masks",
-    bridge: "Now that your image is clean, you need to tell the computer exactly which pixels belong to the part (white) and which belong to the background (black), even when factory shadows cut across the belt.",
-    objectives: [
-      "Interpret a 256-bin histogram (Cv2.CalcHist) to spot under-exposure, clipping, or bimodal valleys.",
-      "Rescue unevenly lit images using local CLAHE and Cv2.AdaptiveThreshold when global thresholding fails.",
-      "Clean binary masks of outside white dust and inside black pinholes using Morphological Open & Close."
-    ],
-    checkpoints: [
-      "I can tell from a histogram whether an image is too dark, clipped, or ready for thresholding.",
-      "I know when to use Opening (remove outside dust) vs. Closing (fill inside pinholes)."
-    ],
-    chunks: [
-      {
-        tab: "4.1 Histogram & Otsu",
-        title: "Chunk 4.1 — Histograms & Global / Otsu Thresholding",
-        concept: "A histogram counts how many pixels sit at each brightness <code>0..255</code>. Two hills with a valley between them means thresholding is easy—and <code>ThresholdTypes.Otsu</code> picks the valley automatically!",
-        task: "Run the code to inspect the exact pixel counts at 60 and 180 and see Otsu automatically pick the threshold.",
-        q: "Why does writing new Rangef(0, 255) in Cv2.CalcHist accidentally drop pure white (255) pixels?",
-        a: "Because the upper bound of Rangef is exclusive—so you must write new Rangef(0, 256) to include value 255!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat gray = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(gray, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Cv2.Circle(gray, new Point(200, 150), 30, new Scalar(60), -1);
-
-        Mat hist = new();
-        Cv2.CalcHist(new[] { gray }, new[] { 0 }, null, hist, 1, new[] { 256 }, new[] { new Rangef(0, 256) });
-        Console.WriteLine($"Bin  60 (background+hole): {hist.Get<float>(60)} px");
-        Console.WriteLine($"Bin 180 (metal plate)    : {hist.Get<float>(180)} px");
-
-        Mat bin = new();
-        double t = Cv2.Threshold(gray, bin, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
-        Console.WriteLine($"Otsu auto threshold = {t}");
-
-        Cv2.ImShow("Otsu Binary Mask", bin);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "4.2 CLAHE & Adaptive",
-        title: "Chunk 4.2 — Beating Shadows with CLAHE & Adaptive Threshold",
-        concept: "When one side of a belt is in shadow and the other is in sunlight, a single global threshold fails. <code>Cv2.AdaptiveThreshold</code> compares each pixel to its own local neighbourhood, cleanly separating BOTH parts!",
-        task: "Run the code to compare Otsu (global) vs. AdaptiveThreshold (local 51×51 window) on a shadowed conveyor belt.",
-        q: "Why can global EqualizeHist never fix a shadow where the bright-side background is lighter than the dark-side part?",
-        a: "Because global equalization preserves the relative brightness order across the entire image—any background pixel brighter than a part pixel stays brighter!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat uneven = new Mat(300, 400, MatType.CV_8UC1, new Scalar(50));
-        Cv2.Rectangle(uneven, new Point(50, 90),  new Point(150, 210), new Scalar(150), -1);
-        Cv2.Circle(uneven,    new Point(290, 150), 55,                 new Scalar(150), -1);
-        for (int y = 0; y < uneven.Rows; y++)
-            for (int x = 0; x < uneven.Cols; x++)
-                uneven.Set<byte>(y, x, (byte)Math.Min(255, uneven.At<byte>(y, x) * 0.6 + x * 0.4));
-
-        Mat otsu = new(), adaptive = new();
-        Cv2.Threshold(uneven, otsu, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
-        Cv2.AdaptiveThreshold(uneven, adaptive, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -5);
-
-        Console.WriteLine($"Otsu Global white px : {Cv2.CountNonZero(otsu)} (shadow breaks it!)");
-        Console.WriteLine($"Adaptive white px    : {Cv2.CountNonZero(adaptive)} (both parts clean!)");
-
-        Cv2.ImShow("1. Shadowed Input", uneven);
-        Cv2.ImShow("2. Otsu Fails", otsu);
-        Cv2.ImShow("3. Adaptive Clean!", adaptive);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "4.3 Morphology",
-        title: "Chunk 4.3 — Morphology: Sweeping Dust (Open) & Pinholes (Close)",
-        concept: "<strong>Opening</strong> (<code>MorphTypes.Open</code> = Erode → Dilate) sweeps away stray white dust outside. <strong>Closing</strong> (<code>MorphTypes.Close</code> = Dilate → Erode) seals black glare pinholes inside!",
-        task: "Run the code to turn a messy mask (dust + pinholes) into a spotless rectangle using Open + Close.",
-        q: "What happens if your Closing kernel is larger than a real punched hole you want to inspect?",
-        a: "Closing will accidentally fill in the real punched hole so your inspection thinks the hole is missing!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat messy = new Mat(300, 400, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Rectangle(messy, new Point(100, 70), new Point(300, 230), new Scalar(255), -1);
-        Cv2.Circle(messy, new Point(40, 40),   3, new Scalar(255), -1); // Outside dust
-        Cv2.Circle(messy, new Point(350, 250), 3, new Scalar(255), -1); // Outside dust
-        Cv2.Circle(messy, new Point(200, 150), 3, new Scalar(0), -1);   // Inside pinhole
-
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(9, 9));
-        Mat opened = new(), cleaned = new();
-        Cv2.MorphologyEx(messy,  opened,  MorphTypes.Open,  k);
-        Cv2.MorphologyEx(opened, cleaned, MorphTypes.Close, k);
-
-        Console.WriteLine($"Messy px={Cv2.CountNonZero(messy)} -> Clean px={Cv2.CountNonZero(cleaned)}");
-        Cv2.ImShow("1. Messy Mask", messy);
-        Cv2.ImShow("2. Open + Close (Spotless)", cleaned);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 4 Challenge",
-        isChallenge: true,
-        title: "Module 4 Challenge — Shadow-Proof Silhouette Extractor",
-        concept: "Combine Module 3 + Module 4: take a conveyor frame with 2 parts under a strong shadow ramp <strong>plus</strong> 2% Salt & Pepper noise. Chain <code>MedianBlur(5) → AdaptiveThreshold → MorphologyEx(Open + Close)</code> to extract a spotless silhouette!",
-        task: "Run the Shadow-Proof Extractor and confirm 0 false-white dust pixels remain in the background ROI!",
-        q: "Why do we run MedianBlur BEFORE AdaptiveThreshold instead of after?",
-        a: "Because salt & pepper spikes corrupt the local neighbourhood average inside AdaptiveThreshold; removing them first produces a much cleaner binary mask.",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 4 CHALLENGE: Shadow-Proof Silhouette Extractor (Median + Adaptive + Morphology)
-class Program
-{
-    static void Main()
-    {
-        // 1. Build shadowed 2-part frame + 2% salt & pepper noise
-        Mat frame = new Mat(300, 400, MatType.CV_8UC1, new Scalar(50));
-        Cv2.Rectangle(frame, new Point(55, 90),  new Point(155, 210), new Scalar(165), -1);
-        Cv2.Circle(frame,    new Point(290, 150), 50,                 new Scalar(165), -1);
-        for (int y = 0; y < frame.Rows; y++)
-            for (int x = 0; x < frame.Cols; x++)
-                frame.Set<byte>(y, x, (byte)Math.Min(255, frame.At<byte>(y, x) * 0.6 + x * 0.35));
-
-        Mat r = new(frame.Size(), MatType.CV_32F), hi = new(), lo = new();
-        Cv2.Randu(r, new Scalar(0), new Scalar(1));
-        Cv2.InRange(r, new Scalar(0.99), new Scalar(1.0), hi);
-        Cv2.InRange(r, new Scalar(0.0),  new Scalar(0.01), lo);
-        frame.SetTo(new Scalar(255), hi);
-        frame.SetTo(new Scalar(0),   lo);
-
-        // 2. Chain: MedianBlur -> AdaptiveThreshold -> Morphology Open + Close
-        Mat denoised = new(), mask = new(), clean = new();
-        Cv2.MedianBlur(frame, denoised, 5);
-        Cv2.AdaptiveThreshold(denoised, mask, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -8);
-
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(7, 7));
-        Cv2.MorphologyEx(mask,  clean, MorphTypes.Open,  k);
-        Cv2.MorphologyEx(clean, clean, MorphTypes.Close, k);
-
-        int bgDust = Cv2.CountNonZero(new Mat(clean, new Rect(5, 5, 40, 290)));
-        Console.WriteLine($"Final Silhouette White Pixels: {Cv2.CountNonZero(clean)} | Background Dust: {bgDust} (Goal: 0)");
-
-        Cv2.ImShow("1. Shadow + Noise Raw", frame);
-        Cv2.ImShow("2. Spotless Silhouette", clean);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      }
-    ]
-  },
-
-  {
-    id: 5,
-    pacing: "2.5–3 hours",
-    title: "Finding, Counting & Measuring Parts in Millimeters",
-    bridge: "Module 4 gave you a spotless black-and-white mask. Now you will turn white shapes into real engineering measurements: counting parts, finding (X, Y) centers for robots, catching blurry lenses, and converting pixels into real millimeters (mm).",
-    objectives: [
-      "Extract part outlines with Cv2.FindContours to count parts, filter dust by ContourArea, and find centroids via Cv2.Moments.",
-      "Distinguish outer part boundaries from inner punched holes using RetrievalModes.Tree hierarchy.",
-      "Verify camera focus with Laplacian variance (CV_64F) and convert pixel dimensions to real millimeters (px / pxPerMm)."
-    ],
-    checkpoints: [
-      "I can find both outer parts and inner holes in a single Cv2.FindContours call.",
-      "I can convert any pixel measurement to millimeters and explain why camera height must stay fixed."
-    ],
-    chunks: [
-      {
-        tab: "5.1 Contours & Centroids",
-        title: "Chunk 5.1 — Contours, Area Filtering & Robot Centroids",
-        concept: "<code>Cv2.FindContours</code> traces every white shape. Skip tiny dust with <code>if (area &lt; 200) continue;</code> and compute each part's exact robot pick center using <code>Cv2.Moments</code>.",
-        task: "Run the code to count 3 parts, ignore the tiny dust speck, and reject the undersized part (< 3500 px²).",
-        q: "How does Circularity = 4 * PI * Area / Perimeter² distinguish a circle from a square?",
-        a: "A perfect circle has circularity ≈ 1.0, while a square has circularity ≈ 0.785 — giving you instant shape sorting!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat mask = new Mat(300, 420, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Circle(mask,    new Point(80, 150),  45, new Scalar(255), -1);
-        Cv2.Rectangle(mask, new Point(170, 100), new Point(260, 200), new Scalar(255), -1);
-        Cv2.Circle(mask,    new Point(340, 150), 20, new Scalar(255), -1); // Too small!
-        Cv2.Circle(mask,    new Point(25, 25),   3,  new Scalar(255), -1); // Dust
-
-        Cv2.FindContours(mask, out Point[][] contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-        Mat vis = new(); Cv2.CvtColor(mask, vis, ColorConversionCodes.GRAY2BGR);
-
-        int n = 0;
-        foreach (var c in contours)
-        {
-            double area = Cv2.ContourArea(c);
-            if (area < 200) continue;
-            n++;
-            Rect box = Cv2.BoundingRect(c);
-            Moments m = Cv2.Moments(c);
-            int cx = (int)(m.M10 / m.M00), cy = (int)(m.M01 / m.M00);
-            bool ok = area >= 3500;
-            Scalar col = ok ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-            Cv2.Rectangle(vis, box, col, 2);
-            Cv2.Circle(vis, new Point(cx, cy), 4, new Scalar(0, 255, 255), -1);
-            Console.WriteLine($"Part #{n}: Area={area,5:F0} px | Center=({cx,3},{cy,3}) => {(ok ? "OK" : "NG (Small)")}");
-        }
-        Cv2.ImShow("Contours & Centroids", vis);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "5.2 Tree Hierarchy",
-        title: "Chunk 5.2 — Parent/Child Hierarchy (Finding Holes Inside Parts)",
-        concept: "<code>RetrievalModes.External</code> only sees outer borders. Switch to <code>RetrievalModes.Tree</code> and check <code>hier[i].Parent</code>: <code>-1</code> means outer part; <code>&gt;= 0</code> means an inner hole!",
-        task: "Run the code to detect the outer plate AND both inner holes automatically using RetrievalModes.Tree.",
-        q: "In HierarchyIndex[], how do you tell whether contour i is an outer part vs. an internal hole?",
-        a: "hier[i].Parent == -1 means it has no parent (outer boundary); hier[i].Parent >= 0 means it sits inside a parent contour (an internal hole)!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat mask = new Mat(260, 400, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Rectangle(mask, new Point(70, 60), new Point(330, 200), new Scalar(255), -1);
-        Cv2.Circle(mask, new Point(140, 130), 20, new Scalar(0), -1);
-        Cv2.Circle(mask, new Point(260, 130), 20, new Scalar(0), -1);
-
-        Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-
-        for (int i = 0; i < contours.Length; i++)
-        {
-            string kind = hier[i].Parent == -1 ? "OUTER PART" : "INNER HOLE";
-            Cv2.MinEnclosingCircle(contours[i], out Point2f c, out float r);
-            Console.WriteLine($"Contour #{i}: {kind,-10} | Center=({c.X:F0},{c.Y:F0}) | Diameter={r * 2:F1} px");
-        }
-        Cv2.ImShow("Plate with 2 Holes", mask);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "5.3 Focus & mm",
-        title: "Chunk 5.3 — Focus Alarm (Laplacian) & Pixel-to-mm Calibration",
-        concept: "Place a known gauge block under the camera once to measure <code>PxPerMm</code> (e.g., 10 px = 1 mm), then <code>mm = pixels / PxPerMm</code>. Check lens focus with <code>Cv2.Laplacian(..., MatType.CV_64F)</code> variance before measuring!",
-        task: "Run the code to measure the 20.0 mm bar, then flip blurryLens to true to trigger the Focus Alarm!",
-        q: "Why must you denoise Salt & Pepper spikes before computing the Laplacian focus score?",
-        a: "Because bright/black noise spikes create huge fake pixel jumps that fool Laplacian variance into thinking a blurry camera is sharp!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    const double PxPerMm = 10.0;
-    static void Main()
-    {
-        bool blurryLens = false;
-        Mat gray = new Mat(260, 400, MatType.CV_8UC1, new Scalar(40));
-        Cv2.Rectangle(gray, new Point(100, 90), new Point(300, 170), new Scalar(200), -1);
-        if (blurryLens) Cv2.GaussianBlur(gray, gray, new Size(9, 9), 0);
-
-        Mat lap = new();
-        Cv2.Laplacian(gray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar std);
-        double focus = std.Val0 * std.Val0;
-
-        Mat bin = new(); Cv2.Threshold(gray, bin, 120, 255, ThresholdTypes.Binary);
-        Cv2.FindContours(bin, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-        Rect box = Cv2.BoundingRect(cs[0]);
-        Console.WriteLine($"Focus={focus:F1} ({(focus >= 100 ? "OK" : "BLURRY ALARM!")}) | Size={box.Width / PxPerMm:F1}mm x {box.Height / PxPerMm:F1}mm");
-
-        Cv2.ImShow("Calibrated Bar", gray);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 5 Challenge",
-        isChallenge: true,
-        title: "Module 5 Challenge — Calibrated Precision Washer Inspector",
-        concept: "Inspect 3 metal washers calibrated at <code>10 px/mm</code>! Check camera focus first, then use <code>RetrievalModes.Tree</code> to verify EVERY washer's outer diameter (<code>8.0 mm ± 0.4 mm</code>) AND inner hole diameter (<code>3.0 mm ± 0.3 mm</code>).",
-        task: "Run the Washer Inspector and see how it automatically passes Washer #1 (good), rejects Washer #2 (hole too big), and rejects Washer #3 (outer diameter too small)!",
-        q: "Why does the code link each inner hole to its exact parent washer using hier[i].Parent?",
-        a: "Because multiple washers sit in the same frame! Checking hier[j].Parent == i guarantees you match each hole to the exact washer it belongs to.",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 5 CHALLENGE: Calibrated Precision Washer Inspector (10 px = 1.0 mm)
-class Program
-{
-    const double PxPerMm = 10.0;
-
-    static void Main()
-    {
-        // 3 washers: #1 Good (8.0mm outer, 3.0mm hole), #2 Oversized hole (4.4mm), #3 Undersized outer (6.4mm)
-        Mat gray = new Mat(260, 440, MatType.CV_8UC1, new Scalar(40));
-        DrawWasher(gray,  80, 130, outerR: 40, holeR: 15); // Good: 8.0mm / 3.0mm
-        DrawWasher(gray, 220, 130, outerR: 40, holeR: 22); // NG: hole = 4.4mm!
-        DrawWasher(gray, 360, 130, outerR: 32, holeR: 15); // NG: outer = 6.4mm!
-
-        // Focus check
-        Mat lap = new(); Cv2.Laplacian(gray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar std);
-        Console.WriteLine($"Camera Focus Score: {std.Val0 * std.Val0:F1} (OK)\\n");
-
-        Mat bin = new(); Cv2.Threshold(gray, bin, 110, 255, ThresholdTypes.Binary);
-        Cv2.FindContours(bin, out Point[][] cs, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-
-        Mat vis = new(); Cv2.CvtColor(gray, vis, ColorConversionCodes.GRAY2BGR);
-        int wNum = 0;
-        for (int i = 0; i < cs.Length; i++)
-        {
-            if (hier[i].Parent != -1) continue; // Outer washer only
-            wNum++;
-            Cv2.MinEnclosingCircle(cs[i], out Point2f oc, out float orad);
-            double outerMm = (orad * 2.0) / PxPerMm;
-
-            double holeMm = 0;
-            for (int j = 0; j < cs.Length; j++)
-            {
-                if (hier[j].Parent == i)
-                {
-                    Cv2.MinEnclosingCircle(cs[j], out _, out float hrad);
-                    holeMm = (hrad * 2.0) / PxPerMm;
-                }
-            }
-
-            bool outerOk = Math.Abs(outerMm - 8.0) <= 0.4;
-            bool holeOk  = Math.Abs(holeMm  - 3.0) <= 0.3;
-            bool pass    = outerOk && holeOk;
-            Scalar col   = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-
-            Cv2.Circle(vis, (Point)oc, (int)orad, col, 2);
-            Cv2.PutText(vis, pass ? "OK" : "NG", new Point((int)oc.X - 15, (int)oc.Y - (int)orad - 8),
-                        HersheyFonts.HersheySimplex, 0.65, col, 2);
-            Console.WriteLine($"Washer #{wNum}: Outer={outerMm:F1}mm, Hole={holeMm:F1}mm => {(pass ? "PASS (OK)" : "REJECT (NG)")}");
-        }
-
-        Cv2.ImShow("Module 5 Challenge - Washer Inspector", vis);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void DrawWasher(Mat m, int cx, int cy, int outerR, int holeR)
-    {
-        Cv2.Circle(m, new Point(cx, cy), outerR, new Scalar(200), -1);
-        Cv2.Circle(m, new Point(cx, cy), holeR,  new Scalar(40),  -1);
-    }
-}`
-      }
-    ]
-  },
-
-  {
-    id: 6,
-    pacing: "2.5–3 hours",
-    title: "CAPSTONE: 6-Stage Automated Factory Inspection Station",
-    bridge: "You now have every core tool a Machine Vision Engineer uses on the job: pixel math, HSV colour checks, noise filtering, thresholding, morphology, contours, focus monitoring, and millimeter calibration. Now you will assemble all 5 modules into one production-style C# vision station.",
-    objectives: [
-      "Architect a 6-stage industrial vision pipeline in C# (Denoise → Focus Gate → Segment & Clean → mm Gauging + Hole Count → HSV Sticker → Operator Overlay).",
-      "Validate the station against good parts and 3+ real factory failure modes with zero false rejects.",
-      "Output clear operator defect reason codes and annotated PASS/REJECT images."
-    ],
-    checkpoints: [
-      "Good noisy part passes with PASS (OK) and calibrated mm dimensions.",
-      "Missing hole fails with REJECT: HOLES=1/2.",
-      "Missing green QC sticker fails with REJECT: NO QC STICKER.",
-      "Out-of-focus camera fails with REJECT: BLURRY LENS."
-    ],
-    chunks: [
-      {
-        tab: "🏆 Final Capstone Project",
-        isChallenge: true,
-        title: "Module 6 Capstone — Automated Factory Bracket & QC Sticker Station",
-        concept: "Every single stage maps directly to Modules 1–5: <strong>(1)</strong> Grayscale + MedianBlur(5) denoise → <strong>(2)</strong> Laplacian Focus Gate → <strong>(3)</strong> Threshold + Morphological Open → <strong>(4)</strong> Tree Contours for calibrated mm width & 2/2 hole count → <strong>(5)</strong> HSV Green QC Sticker check → <strong>(6)</strong> Operator PASS/REJECT stamp.",
-        task: "Click '▶ Run C# Now (Console + Real OpenCV Images)' to run all 4 factory test cases and inspect all 4 real annotated OpenCV output images right in your browser! Then try adding a 5th case with an oversized hole (holeR: 24)!",
-        q: "Why does Stage 1 run MedianBlur(5) BEFORE Stage 2 runs the Laplacian Focus Gate?",
-        a: "Because salt & pepper noise spikes on a blurry frame create huge fake pixel jumps that make Laplacian variance read ~7000 instead of ~4! Denoising first ensures the Focus Gate accurately catches blurry lenses.",
-        code: `using System;
-using System.Collections.Generic;
-using OpenCvSharp;
-
-// ============================================================================
-// MODULE 6 CAPSTONE: 6-Stage Automated Factory Bracket & QC Sticker Station
-// ============================================================================
-class Program
-{
-    const double PxPerMm = 10.0; // 10 px = 1.0 mm
-
-    static void Main()
-    {
-        Console.WriteLine("=== AUTOMATED BRACKET VISION STATION (6-STAGE PIPELINE) ===");
-        Console.WriteLine();
-
-        InspectPart("Case1_Good_Part",       MakeCameraFrame(holes: 2, holeR: 16, greenSticker: true,  blurry: false));
-        InspectPart("Case2_Missing_Hole",    MakeCameraFrame(holes: 1, holeR: 16, greenSticker: true,  blurry: false));
-        InspectPart("Case3_Missing_Sticker", MakeCameraFrame(holes: 2, holeR: 16, greenSticker: false, blurry: false));
-        InspectPart("Case4_Blurry_Camera",   MakeCameraFrame(holes: 2, holeR: 16, greenSticker: true,  blurry: true));
-
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void InspectPart(string name, Mat bgr)
-    {
-        var defects = new List<string>();
-        Mat overlay = bgr.Clone();
-
-        // STAGE 1: Grayscale + Denoise FIRST (so salt & pepper never fools Focus Gate!)
-        Mat gray = new(), cleanGray = new();
-        Cv2.CvtColor(bgr, gray, ColorConversionCodes.BGR2GRAY);
-        Cv2.MedianBlur(gray, cleanGray, 5);
-
-        // STAGE 2: Camera Focus Gate (Laplacian Variance in CV_64F)
-        Mat lap = new();
-        Cv2.Laplacian(cleanGray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar lapStd);
-        double focusScore = lapStd.Val0 * lapStd.Val0;
-        if (focusScore < 80.0) defects.Add($"BLURRY LENS (score={focusScore:F0})");
-
-        // STAGE 3: Threshold + Morphological Open
-        Mat mask = new();
-        Cv2.Threshold(cleanGray, mask, 110, 255, ThresholdTypes.Binary);
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(5, 5));
-        Cv2.MorphologyEx(mask, mask, MorphTypes.Open, k);
-
-        // STAGE 4: Tree Contours (Calibrated mm Outer Size + Mounting Hole Verification)
-        Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-
-        double widthMm = 0, heightMm = 0;
-        int validHoles = 0;
-
-        for (int i = 0; i < contours.Length; i++)
-        {
-            if (Cv2.ContourArea(contours[i]) < 150) continue;
-            if (hier[i].Parent == -1)
-            {
-                Rect box = Cv2.BoundingRect(contours[i]);
-                widthMm = box.Width / PxPerMm;
-                heightMm = box.Height / PxPerMm;
-                Cv2.Rectangle(overlay, box, new Scalar(255, 200, 0), 2);
-                Cv2.PutText(overlay, $"{widthMm:F1}x{heightMm:F1}mm", new Point(box.X, box.Y - 8),
-                            HersheyFonts.HersheySimplex, 0.55, new Scalar(255, 200, 0), 2);
-                if (Math.Abs(widthMm - 24.0) > 1.0) defects.Add($"BAD WIDTH ({widthMm:F1}mm)");
-            }
-            else
-            {
-                Cv2.MinEnclosingCircle(contours[i], out Point2f center, out float r);
-                double diamMm = (r * 2.0) / PxPerMm;
-                if (diamMm >= 2.6 && diamMm <= 3.8)
-                {
-                    validHoles++;
-                    Cv2.Circle(overlay, (Point)center, (int)r, new Scalar(0, 255, 0), 2);
-                }
-                else
-                {
-                    defects.Add($"BAD HOLE SIZE ({diamMm:F1}mm)");
-                    Cv2.Circle(overlay, (Point)center, (int)r, new Scalar(0, 0, 255), 2);
-                }
-            }
-        }
-        if (validHoles != 2) defects.Add($"HOLES={validHoles}/2");
-
-        // STAGE 5: HSV Colour Check for Green QC Sticker
-        Mat hsv = new(), greenMask = new();
-        Cv2.CvtColor(bgr, hsv, ColorConversionCodes.BGR2HSV);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60), new Scalar(85, 255, 255), greenMask);
-        bool stickerOk = Cv2.CountNonZero(greenMask) > 250;
-        if (!stickerOk) defects.Add("NO QC STICKER");
-
-        // STAGE 6: Final Verdict & Operator Overlay
-        bool pass = defects.Count == 0;
-        Scalar col = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-        string verdict = pass ? "PASS (OK)" : "REJECT: " + string.Join(", ", defects);
-        Cv2.PutText(overlay, verdict, new Point(12, 28), HersheyFonts.HersheySimplex, 0.62, col, 2);
-
-        Console.WriteLine($"{name,-22} | Focus={focusScore,5:F0} | Size={widthMm:F1}x{heightMm:F1}mm | Holes={validHoles}/2 | Sticker={(stickerOk ? "YES" : "NO ")} => {verdict}");
-        Cv2.ImShow(name, overlay);
-    }
-
-    static Mat MakeCameraFrame(int holes, int holeR, bool greenSticker, bool blurry)
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(45, 45, 45));
-        Cv2.Rectangle(img, new Point(80, 80), new Point(320, 220), new Scalar(185, 185, 185), -1);
-        if (holes >= 1) Cv2.Circle(img, new Point(135, 150), holeR, new Scalar(45, 45, 45), -1);
-        if (holes >= 2) Cv2.Circle(img, new Point(265, 150), holeR, new Scalar(45, 45, 45), -1);
-        if (greenSticker) Cv2.Rectangle(img, new Point(185, 130), new Point(215, 170), new Scalar(0, 200, 0), -1);
-        if (blurry) Cv2.GaussianBlur(img, img, new Size(11, 11), 0);
-
-        Mat r = new(img.Size(), MatType.CV_32F), s = new(), p = new();
-        Cv2.Randu(r, new Scalar(0), new Scalar(1));
-        Cv2.InRange(r, new Scalar(0.992), new Scalar(1.0), s);
-        Cv2.InRange(r, new Scalar(0.0),   new Scalar(0.008), p);
-        img.SetTo(new Scalar(255, 255, 255), s);
-        img.SetTo(new Scalar(0, 0, 0), p);
-        return img;
-    }
-}`
-      }
-    ]
-  }
-];
-
-// ============================================================================
-// STATE & UI CONTROLLER
-// ============================================================================
+const MODULES = window.MODULES || [];
 let modIdx = 0;
 let chunkIdx = 0;
 let bridgeConnected = false;
 let checkedItems = new Set(JSON.parse(localStorage.getItem('mvclass_checkpoints_v2') || '[]'));
-
 const totalCheckpoints = MODULES.reduce((acc, m) => acc + m.checkpoints.length, 0);
 
 function renderSidebar() {
@@ -1330,7 +313,7 @@ function renderSidebar() {
   });
 
   document.getElementById('progress-text').textContent = `${checkedItems.size} / ${totalCheckpoints}`;
-  document.getElementById('progress-bar').style.width = `${Math.round((checkedItems.size / totalCheckpoints) * 100)}%`;
+  document.getElementById('progress-bar').style.width = `${totalCheckpoints ? Math.round((checkedItems.size / totalCheckpoints) * 100) : 0}%`;
 }
 
 function selectModule(i) {
@@ -1357,8 +340,7 @@ function selectModule(i) {
 
 function renderCheckpoints() {
   const m = MODULES[modIdx];
-  const box = document.getElementById('mod-checkpoints');
-  box.innerHTML = m.checkpoints.map((txt, ci) => {
+  document.getElementById('mod-checkpoints').innerHTML = m.checkpoints.map((txt, ci) => {
     const key = `${m.id}-${ci}`;
     const isChk = checkedItems.has(key);
     return `<label class="flex items-start gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background)]/60 border border-[var(--border)] hover:border-emerald-500/40">
@@ -1373,6 +355,10 @@ function toggleCheckpoint(key) {
   localStorage.setItem('mvclass_checkpoints_v2', JSON.stringify([...checkedItems]));
   renderCheckpoints();
   renderSidebar();
+}
+
+function fmtInline(s) {
+  return String(s).replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800/80 text-sky-300 font-mono text-[11px]">$1</code>');
 }
 
 function selectChunk(ci) {
@@ -1390,13 +376,29 @@ function selectChunk(ci) {
   }).join('');
 
   document.getElementById('chunk-title').textContent = c.title;
-  document.getElementById('chunk-concept').innerHTML = c.concept;
-  document.getElementById('chunk-task').textContent = c.task;
+
+  // Populate all 6 parts!
+  document.getElementById('p1-what').innerHTML = fmtInline(c.whatItIs);
+  document.getElementById('p2-why').innerHTML = fmtInline(c.whyItMatters);
+  document.getElementById('p3-how').innerHTML = c.howItWorks.map(step => `<li>${fmtInline(step)}</li>`).join('');
+  document.getElementById('p4-snippet').textContent = c.codeBreakdown.snippet;
+  document.getElementById('p4-lines').innerHTML = c.codeBreakdown.lines.map(item => `
+    <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 p-2 rounded-lg bg-[var(--card)]/70 border border-[var(--border)]">
+      <code class="font-mono text-[11px] text-sky-300 shrink-0">${item.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</code>
+      <span class="text-xs text-[var(--foreground)]">${fmtInline(item.explain)}</span>
+    </div>
+  `).join('');
+  document.getElementById('p5-mistakes').innerHTML = c.commonMistakes.map(ms => `<li>${fmtInline(ms)}</li>`).join('');
+  document.getElementById('p6-task').textContent = c.tryIt.task;
+  document.getElementById('p6-expected').textContent = c.tryIt.expected;
+
+  // Self-check
   document.getElementById('chunk-check-q').textContent = c.q;
   document.getElementById('chunk-check-a').textContent = c.a;
   document.getElementById('chunk-check-a').classList.add('hidden');
   document.getElementById('btn-selfcheck').textContent = 'Reveal Answer';
 
+  // Live C# editor
   document.getElementById('editor-heading').textContent = `Live C# Runner — ${c.tab}`;
   document.getElementById('ch-code').value = c.code;
   document.getElementById('vs-image-gallery-wrap').classList.add('hidden');
@@ -1415,9 +417,7 @@ function toggleSelfCheck() {
   b.textContent = h ? 'Hide Answer' : 'Reveal Answer';
 }
 
-function navigateModule(d) {
-  selectModule(Math.max(0, Math.min(MODULES.length - 1, modIdx + d)));
-}
+function navigateModule(d) { selectModule(Math.max(0, Math.min(MODULES.length - 1, modIdx + d))); }
 function toggleTheme() { document.documentElement.classList.toggle('light'); document.documentElement.classList.toggle('dark'); }
 function resetChunkCode() { document.getElementById('ch-code').value = MODULES[modIdx].chunks[chunkIdx].code; }
 function copyChunkCode() {
