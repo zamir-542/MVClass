@@ -48,8 +48,8 @@ An interactive, beginner-friendly, **100% offline-capable** Machine Vision learn
 ### Option A: Full Interactive Mode + Live C# Execution (Recommended)
 1. Clone this repository and restore NuGet packages once:
    ```powershell
-   git clone <your-repo-url>
-   cd MVLessons
+   git clone https://github.com/zamir-542/MVClass.git
+   cd MVClass
    dotnet restore
    ```
 2. Double-click **`Learning\Start_MV_Academy.bat`** (or run from PowerShell):
