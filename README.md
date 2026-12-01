@@ -17,20 +17,18 @@ An interactive, beginner-friendly, **100% offline-capable** Machine Vision learn
 
 ---
 
-## Curriculum Roadmap
+## Curriculum Roadmap (See Full [SYLLABUS.md](SYLLABUS.md))
 
-| Phase | Chapter | Topic | Key OpenCvSharp APIs |
-| :--- | :---: | :--- | :--- |
-| **Phase 1: Foundations** | **1** | **What Is an Image? (Pixel Grid & `Mat`)** | `Mat`, `MatType.CV_8UC3`, `Scalar(B,G,R)`, `img.At<Vec3b>(y, x)` |
-| **Phase 1: Foundations** | **2** | **Grayscale, Channels & ROI** | `Cv2.CvtColor(BGR2GRAY)`, `Cv2.Split`, `new Rect`, `Cv2.Mean` |
-| **Phase 1: Foundations** | **3** | **HSV Colour Detection (Surviving Shadows)** | `BGR2HSV`, `Cv2.InRange`, `Cv2.BitwiseOr`, `Cv2.CountNonZero` |
-| **Phase 2: Cleaning Images** | **4** | **Camera Noise & Choosing the Right Blur** | `Cv2.GaussianBlur`, `Cv2.MedianBlur`, `Cv2.BilateralFilter`, `Cv2.MeanStdDev` |
-| **Phase 2: Cleaning Images** | **5** | **Histograms & Uneven Lighting (CLAHE)** | `Cv2.CalcHist`, `Cv2.EqualizeHist`, `Cv2.CreateCLAHE` |
-| **Phase 3: Finding Parts** | **6** | **Thresholding (Global, Otsu & Adaptive)** | `Cv2.Threshold`, `ThresholdTypes.Otsu`, `Cv2.AdaptiveThreshold` |
-| **Phase 3: Finding Parts** | **7** | **Morphology (Sweeping Dust & Sealing Holes)** | `Cv2.GetStructuringElement`, `Cv2.MorphologyEx` (`Open`, `Close`) |
-| **Phase 3: Finding Parts** | **8** | **Contours & Blob Analysis** | `Cv2.FindContours`, `Cv2.ContourArea`, `Cv2.BoundingRect`, `Cv2.Moments` |
-| **Phase 3: Finding Parts** | **9** | **Edges, Focus Check & Calibration (px → mm)** | `Cv2.Canny`, `Cv2.Laplacian(CV_64F)`, Pixel-to-mm Calibration |
-| **Phase 4: Capstone** | **10** | **Automated Factory Bracket & QC Sticker Inspector** | Full 6-stage pipeline: Denoise → Focus Gate → Morphology → `Tree` Contours + mm Gauging → HSV Sticker → PASS/REJECT Overlay |
+Designed for **absolute beginners** using Backward Design, Small Chunks, Prerequisite Bridges, Active Practice + Self-Checks, and hands-on Module Challenges (~13–16 hours total):
+
+| Module | Topic | Est. Time | Module Challenge (Mini-Project) |
+| :---: | :--- | :---: | :--- |
+| **1** | **How Computers "See" Images (Pixel Grid, BGR, Overflow)** | 1.5–2 hrs | Traffic Light Pixel Verifier |
+| **2** | **Focusing Where It Matters (Grayscale, Channels, ROI & HSV)** | 2–2.5 hrs | Bottle Cap Colour Sorter |
+| **3** | **Cleaning Real-World Camera Noise (Gaussian, Median, Bilateral)** | 2–2.5 hrs | Auto-Noise Diagnostic & Cleaner |
+| **4** | **Mastering Lighting, Histograms, CLAHE & Morphology** | 2.5–3 hrs | Shadow-Proof Silhouette Extractor |
+| **5** | **Finding, Counting & Measuring Parts in Millimeters** | 2.5–3 hrs | Calibrated Precision Washer Inspector |
+| **6** | **Capstone Project: 6-Stage Factory Bracket & QC Station** | 2.5–3 hrs | Automated Bracket & QC Sticker Inspector |
 
 ---
 
