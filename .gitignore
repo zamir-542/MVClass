@@ -1,0 +1,22 @@
+# .NET / Visual Studio build outputs & cache
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.cache
+
+# Local runtime outputs & backups
+Learning/.live_outputs/
+Learning/*.backup
+__pycache__/
+*.pyc
+
+# Environment & secrets
+.env
+.env.*
+secrets.*
+
+# OS files
+Thumbs.db
+.DS_Store
