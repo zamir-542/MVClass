@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVClass — Absolute Beginner Machine Vision Bootcamp (C# OpenCvSharp)</title>
+  <title>Industrial Machine Vision in C# — Complete 6-Phase + Capstone Study Studio</title>
   <script src="./tailwindcss.min.js"></script>
   <script src="./mv_lessons_data.js"></script>
   <style>
@@ -17,6 +18,7 @@
       --muted-foreground: #94a3b8;
       --code-bg: #080c14;
     }
+
     html.light {
       --background: #f8fafc;
       --card: #ffffff;
@@ -27,33 +29,53 @@
       --muted-foreground: #475569;
       --code-bg: #0f172a;
     }
+
     body {
       background-color: var(--background);
       color: var(--foreground);
       font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    canvas { image-rendering: pixelated; }
-    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .custom-scroll::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 3px; }
+
+    canvas {
+      image-rendering: pixelated;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: var(--card-border);
+      border-radius: 3px;
+    }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-slate-950">
 
   <!-- Top Bar -->
-  <header class="sticky top-0 z-30 bg-[var(--sidebar)] border-b border-[var(--card-border)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+  <header
+    class="sticky top-0 z-30 bg-[var(--sidebar)] border-b border-[var(--card-border)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 font-extrabold text-sm">MV</div>
+      <div
+        class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-400/50 flex items-center justify-center text-sky-400 font-extrabold text-sm">
+        MV</div>
       <div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="font-bold text-sm sm:text-base tracking-tight">MVClass — Machine Vision for Absolute Beginners</h1>
-          <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">6 Modules • 21 Structured Chunks • 100% Offline</span>
+          <h1 class="font-bold text-sm sm:text-base tracking-tight">Industrial Machine Vision in C# — Complete Study Studio</h1>
+          <span
+            class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">6
+            Phases + Capstone • 25 Chunks • 100% Offline</span>
         </div>
-        <p class="text-xs text-[var(--muted-foreground)]">6-Part Lesson Method: What It Is → Why It Matters → How It Works → Code Breakdown → Common Mistakes → Try It</p>
+        <p class="text-xs text-[var(--muted-foreground)]">6-Part Lesson Method: What It Is → Why It Matters → How It
+          Works → Code Breakdown → Common Mistakes → Try It</p>
       </div>
     </div>
 
     <div class="flex items-center gap-3">
-      <div class="hidden sm:flex items-center gap-2 bg-[var(--card)] border border-[var(--card-border)] px-3 py-1.5 rounded-lg text-xs">
+      <div
+        class="hidden sm:flex items-center gap-2 bg-[var(--card)] border border-[var(--card-border)] px-3 py-1.5 rounded-lg text-xs">
         <span class="text-[var(--muted-foreground)]">Checkpoints:</span>
         <span id="progress-text" class="font-mono font-bold text-emerald-400">0 / 14</span>
         <div class="w-20 h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -61,22 +83,31 @@
         </div>
       </div>
       <div class="flex items-center gap-1">
-        <button id="btn-prev" onclick="navigateModule(-1)" class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs font-medium cursor-pointer">← Prev</button>
-        <button id="btn-next" onclick="navigateModule(1)" class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 hover:bg-sky-400 text-xs font-semibold cursor-pointer">Next →</button>
+        <button id="btn-prev" onclick="navigateModule(-1)"
+          class="px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs font-medium cursor-pointer">←
+          Prev</button>
+        <button id="btn-next" onclick="navigateModule(1)"
+          class="px-2.5 py-1.5 rounded-lg bg-sky-500 text-slate-950 hover:bg-sky-400 text-xs font-semibold cursor-pointer">Next
+          →</button>
       </div>
-      <button onclick="toggleTheme()" class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs cursor-pointer" title="Toggle Light/Dark Theme">🌓</button>
+      <button onclick="toggleTheme()"
+        class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] text-xs cursor-pointer"
+        title="Toggle Light/Dark Theme">🌓</button>
     </div>
   </header>
 
   <div class="flex-1 flex flex-col lg:flex-row min-h-0">
 
     <!-- Left Sidebar: 6 Modules -->
-    <aside class="w-full lg:w-76 xl:w-80 bg-[var(--sidebar)] border-b lg:border-b-0 lg:border-r border-[var(--card-border)] flex flex-col shrink-0">
+    <aside
+      class="w-full lg:w-76 xl:w-80 bg-[var(--sidebar)] border-b lg:border-b-0 lg:border-r border-[var(--card-border)] flex flex-col shrink-0">
       <div class="p-3 border-b border-[var(--card-border)] flex items-center justify-between text-xs">
-        <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">6-Module Syllabus</span>
-        <span class="font-mono text-sky-400">C# OpenCvSharp</span>
+        <span class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">6-Phase + Capstone Plan</span>
+        <span class="font-mono text-sky-400">C# • OpenCV • ONNX</span>
       </div>
-      <nav id="module-list" class="flex lg:flex-col overflow-x-auto lg:overflow-y-auto custom-scroll p-2.5 gap-2 max-h-48 lg:max-h-[calc(100vh-110px)]"></nav>
+      <nav id="module-list"
+        class="flex lg:flex-col overflow-x-auto lg:overflow-y-auto custom-scroll p-2.5 gap-2 max-h-48 lg:max-h-[calc(100vh-110px)]">
+      </nav>
     </aside>
 
     <!-- Main Module Workspace -->
@@ -87,8 +118,10 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
-              <span id="mod-badge" class="text-xs font-mono uppercase px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold"></span>
-              <span id="mod-pacing" class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
+              <span id="mod-badge"
+                class="text-xs font-mono uppercase px-2.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300 border border-sky-500/30 font-semibold"></span>
+              <span id="mod-pacing"
+                class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30"></span>
             </div>
             <h2 id="mod-title" class="text-xl sm:text-2xl font-bold tracking-tight"></h2>
           </div>
@@ -100,7 +133,8 @@
             <p id="mod-bridge" class="text-xs sm:text-sm leading-relaxed"></p>
           </div>
           <div class="md:col-span-7 p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/30 space-y-1.5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">🎯 Measurable Learning Objectives</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">🎯 Measurable Learning
+              Objectives</div>
             <ol id="mod-objectives" class="text-xs sm:text-sm space-y-1 list-decimal pl-4 leading-relaxed"></ol>
           </div>
         </div>
@@ -110,8 +144,10 @@
       <section class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 shadow-lg space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--card-border)] pb-3">
           <div>
-            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><span>🧩</span> Small-Chunk Lesson Reader</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Select one chunk at a time. Every chunk follows the exact 6-part structure below.</p>
+            <h3 class="font-bold text-sm sm:text-base flex items-center gap-2"><span>🧩</span> Small-Chunk Lesson Reader
+            </h3>
+            <p class="text-xs text-[var(--muted-foreground)]">Select one chunk at a time. Every chunk follows the exact
+              6-part structure below.</p>
           </div>
           <div id="chunk-tabs" class="flex flex-wrap gap-1.5"></div>
         </div>
@@ -124,7 +160,8 @@
           <!-- PART 1: WHAT IT IS -->
           <div class="p-4 rounded-xl bg-sky-500/10 border border-sky-500/30 space-y-1.5">
             <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">1</span>
+              <span
+                class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">1</span>
               What It Is (Plain English + Analogy)
             </div>
             <p id="p1-what" class="text-xs sm:text-sm leading-relaxed"></p>
@@ -133,7 +170,8 @@
           <!-- PART 2: WHY IT MATTERS -->
           <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1.5">
             <div class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">2</span>
+              <span
+                class="w-5 h-5 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">2</span>
               Why It Matters (Factory Problem Solved)
             </div>
             <p id="p2-why" class="text-xs sm:text-sm leading-relaxed"></p>
@@ -142,7 +180,8 @@
           <!-- PART 3: HOW IT WORKS -->
           <div class="p-4 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center font-mono text-[11px]">3</span>
+              <span
+                class="w-5 h-5 rounded-full bg-indigo-500 text-white flex items-center justify-center font-mono text-[11px]">3</span>
               How It Works (Step-by-Step Logic Before Code)
             </div>
             <ol id="p3-how" class="text-xs sm:text-sm space-y-1.5 list-decimal pl-4 leading-relaxed"></ol>
@@ -151,7 +190,8 @@
           <!-- PART 5: COMMON MISTAKES -->
           <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center font-mono text-[11px]">5</span>
+              <span
+                class="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center font-mono text-[11px]">5</span>
               Common Mistakes (Beginner Traps & Fixes)
             </div>
             <ul id="p5-mistakes" class="text-xs sm:text-sm space-y-1.5 list-disc pl-4 leading-relaxed"></ul>
@@ -160,21 +200,25 @@
           <!-- PART 4: CODE BREAKDOWN (Full Width) -->
           <div class="md:col-span-2 p-4 rounded-xl bg-[var(--background)] border border-sky-500/30 space-y-3">
             <div class="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">4</span>
+              <span
+                class="w-5 h-5 rounded-full bg-sky-500 text-slate-950 flex items-center justify-center font-mono text-[11px]">4</span>
               Code Breakdown (Minimal C# Snippet — Every Line & Parameter Explained)
             </div>
-            <pre id="p4-snippet" class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3.5 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed"></pre>
+            <pre id="p4-snippet"
+              class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3.5 rounded-lg border border-slate-800 overflow-x-auto leading-relaxed"></pre>
             <div id="p4-lines" class="space-y-1.5 text-xs sm:text-sm"></div>
           </div>
 
           <!-- PART 6: TRY IT (Full Width) -->
           <div class="md:col-span-2 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/40 space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
-              <span class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">6</span>
+              <span
+                class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 flex items-center justify-center font-mono text-[11px]">6</span>
               Try It (Hands-On Task + Expected Output)
             </div>
             <p id="p6-task" class="text-xs sm:text-sm font-medium leading-relaxed"></p>
-            <div class="p-2.5 rounded-lg bg-[var(--code-bg)] border border-emerald-500/30 font-mono text-xs text-emerald-300">
+            <div
+              class="p-2.5 rounded-lg bg-[var(--code-bg)] border border-emerald-500/30 font-mono text-xs text-emerald-300">
               <span class="text-slate-400">Expected Output: </span><span id="p6-expected"></span>
             </div>
           </div>
@@ -183,7 +227,8 @@
 
       <!-- 3. Interactive Visual Sandbox (Left) + Quick Self-Check & Beginner Checkpoints (Right) -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
-        <section class="xl:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-lg">
+        <section
+          class="xl:col-span-7 bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-5 flex flex-col justify-between space-y-4 shadow-lg">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
             <div class="flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -191,9 +236,13 @@
             </div>
             <span id="lab-subtitle" class="text-xs font-mono text-sky-400"></span>
           </div>
-          <div id="lab-controls" class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-2 text-xs"></div>
-          <div id="lab-stage" class="bg-[#070a10] border border-[var(--card-border)] rounded-lg p-3 flex flex-col items-center justify-center min-h-[240px] overflow-x-auto"></div>
-          <pre id="lab-readout" class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3 rounded-lg border border-slate-800 overflow-x-auto whitespace-pre-wrap"></pre>
+          <div id="lab-controls"
+            class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-3 space-y-2 text-xs"></div>
+          <div id="lab-stage"
+            class="bg-[#070a10] border border-[var(--card-border)] rounded-lg p-3 flex flex-col items-center justify-center min-h-[240px] overflow-x-auto">
+          </div>
+          <pre id="lab-readout"
+            class="bg-[var(--code-bg)] text-emerald-300 font-mono text-xs p-3 rounded-lg border border-slate-800 overflow-x-auto whitespace-pre-wrap"></pre>
         </section>
 
         <section class="xl:col-span-5 flex flex-col gap-5">
@@ -201,15 +250,20 @@
           <div class="bg-[var(--card)] border border-indigo-500/40 rounded-xl p-5 space-y-3 shadow-lg">
             <div class="flex items-center justify-between gap-2 border-b border-indigo-500/20 pb-2">
               <span class="text-xs font-bold uppercase tracking-wider text-indigo-300">🧠 Quick Self-Check</span>
-              <button onclick="toggleSelfCheck()" id="btn-selfcheck" class="px-2.5 py-1 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer">Reveal Answer</button>
+              <button onclick="toggleSelfCheck()" id="btn-selfcheck"
+                class="px-2.5 py-1 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold cursor-pointer">Reveal
+                Answer</button>
             </div>
             <p id="chunk-check-q" class="text-xs sm:text-sm font-medium leading-relaxed"></p>
-            <p id="chunk-check-a" class="hidden p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm text-emerald-300 leading-relaxed"></p>
+            <p id="chunk-check-a"
+              class="hidden p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs sm:text-sm text-emerald-300 leading-relaxed">
+            </p>
           </div>
 
           <!-- Beginner Checkpoint -->
           <div class="bg-[var(--card)] border border-emerald-500/30 rounded-xl p-5 space-y-3 shadow-lg flex-1">
-            <div class="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-emerald-500/20 pb-2">
+            <div
+              class="text-xs font-bold uppercase tracking-wider text-emerald-400 border-b border-emerald-500/20 pb-2">
               ✅ Beginner Checkpoint — Ready for Next Module?
             </div>
             <div id="mod-checkpoints" class="space-y-2 text-xs sm:text-sm"></div>
@@ -225,51 +279,69 @@
             <div>
               <div class="flex items-center gap-2 flex-wrap">
                 <h3 id="editor-heading" class="font-bold text-sm sm:text-base">Live C# Runner (Zero Copy-Paste)</h3>
-                <span id="vs-bridge-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-700 text-slate-300">Checking Bridge...</span>
+                <span id="vs-bridge-badge"
+                  class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-700 text-slate-300">Checking
+                  Bridge...</span>
               </div>
-              <p class="text-xs text-[var(--muted-foreground)]">Edit the code for Part 6 ("Try It") right here and click Run — real `.NET 10` console output + OpenCV images appear below!</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Edit the code for Part 6 ("Try It") right here and click
+                Run — real `.NET 10` console output + OpenCV images appear below!</p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label class="flex items-center gap-1.5 text-xs text-sky-300 cursor-pointer bg-[var(--background)] px-2.5 py-1.5 rounded-md border border-[var(--card-border)]">
+            <label
+              class="flex items-center gap-1.5 text-xs text-sky-300 cursor-pointer bg-[var(--background)] px-2.5 py-1.5 rounded-md border border-[var(--card-border)]">
               <input id="chk-autosync-vs" type="checkbox" class="accent-sky-400" />
               Auto-Sync `Program.cs`
             </label>
-            <button onclick="resetChunkCode()" class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono cursor-pointer">↺ Reset</button>
-            <button onclick="copyChunkCode()" id="btn-copy-code" class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono cursor-pointer">Copy</button>
+            <button onclick="resetChunkCode()"
+              class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono cursor-pointer">↺
+              Reset</button>
+            <button onclick="copyChunkCode()" id="btn-copy-code"
+              class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono cursor-pointer">Copy</button>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[var(--background)] p-2.5 rounded-lg border border-[var(--card-border)]">
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 bg-[var(--background)] p-2.5 rounded-lg border border-[var(--card-border)]">
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="runCSharp('console')" id="btn-run-console" class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
+            <button onclick="runCSharp('console')" id="btn-run-console"
+              class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
               ▶ Run C# Now (Console + Real OpenCV Images)
             </button>
-            <button onclick="syncToVS(false)" class="px-3 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold text-xs cursor-pointer">
+            <button onclick="syncToVS(false)"
+              class="px-3 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold text-xs cursor-pointer">
               ⚡ Send to Visual Studio (`Program.cs`)
             </button>
-            <button onclick="runCSharp('windows')" id="btn-run-windows" class="px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-semibold text-xs cursor-pointer">
+            <button onclick="runCSharp('windows')" id="btn-run-windows"
+              class="px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 font-semibold text-xs cursor-pointer">
               🪟 Launch Desktop .exe
             </button>
           </div>
-          <button onclick="restoreBackup()" class="px-2.5 py-1 rounded text-[11px] font-mono text-[var(--muted-foreground)] hover:text-amber-300 cursor-pointer">Restore Original Program.cs</button>
+          <button onclick="restoreBackup()"
+            class="px-2.5 py-1 rounded text-[11px] font-mono text-[var(--muted-foreground)] hover:text-amber-300 cursor-pointer">Restore
+            Original Program.cs</button>
         </div>
 
-        <textarea id="ch-code" spellcheck="false" class="w-full h-80 bg-[var(--code-bg)] text-slate-200 p-4 rounded-lg border border-slate-800 focus:border-sky-500 focus:outline-none font-mono text-xs leading-relaxed custom-scroll resize-y"></textarea>
+        <textarea id="ch-code" spellcheck="false"
+          class="w-full h-80 bg-[var(--code-bg)] text-slate-200 p-4 rounded-lg border border-slate-800 focus:border-sky-500 focus:outline-none font-mono text-xs leading-relaxed custom-scroll resize-y"></textarea>
 
         <div class="space-y-3">
           <div class="flex items-center justify-between text-xs">
             <span class="font-mono text-sky-400 uppercase tracking-wider">⚙️ Real .NET 10 Console Output</span>
             <span id="vs-run-meta" class="font-mono text-[11px] text-[var(--muted-foreground)]">Ready</span>
           </div>
-          <pre id="vs-run-output" class="bg-[#05080f] text-sky-300 font-mono text-xs p-3.5 rounded-lg border border-sky-900/50 overflow-x-auto leading-relaxed min-h-[72px]">Click "▶ Run C# Now (Console + Real OpenCV Images)" to compile and execute the active Chunk or Module Challenge!</pre>
+          <pre id="vs-run-output"
+            class="bg-[#05080f] text-sky-300 font-mono text-xs p-3.5 rounded-lg border border-sky-900/50 overflow-x-auto leading-relaxed min-h-[72px]">Click "▶ Run C# Now (Console + Real OpenCV Images)" to compile and execute the active Chunk or Module Challenge!</pre>
 
           <div id="vs-image-gallery-wrap" class="hidden space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-mono text-emerald-400 uppercase tracking-wider">🖼️ Real OpenCvSharp `Cv2.ImShow(...)` Images</span>
+              <span class="font-mono text-emerald-400 uppercase tracking-wider">🖼️ Real OpenCvSharp `Cv2.ImShow(...)`
+                Images</span>
               <span id="vs-img-count" class="font-mono text-[11px] text-[var(--muted-foreground)]"></span>
             </div>
-            <div id="vs-image-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#070a10] p-3 rounded-lg border border-emerald-500/30"></div>
+            <div id="vs-image-gallery"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#070a10] p-3 rounded-lg border border-emerald-500/30">
+            </div>
           </div>
         </div>
       </section>
@@ -277,394 +349,456 @@
     </main>
   </div>
 
-<script>
-const MODULES = window.MODULES || [];
-let modIdx = 0;
-let chunkIdx = 0;
-let bridgeConnected = false;
-let checkedItems = new Set(JSON.parse(localStorage.getItem('mvclass_checkpoints_v2') || '[]'));
-const totalCheckpoints = MODULES.reduce((acc, m) => acc + m.checkpoints.length, 0);
+  <script>
+    const MODULES = window.MODULES || [];
+    let modIdx = 0;
+    let chunkIdx = 0;
+    let bridgeConnected = false;
+    let checkedItems = new Set(JSON.parse(localStorage.getItem('mvclass_checkpoints_v2') || '[]'));
+    const totalCheckpoints = MODULES.reduce((acc, m) => acc + m.checkpoints.length, 0);
 
-function renderSidebar() {
-  const nav = document.getElementById('module-list');
-  nav.innerHTML = '';
-  MODULES.forEach((m, i) => {
-    const doneInMod = m.checkpoints.filter((_, ci) => checkedItems.has(`${m.id}-${ci}`)).length;
-    const allDone = doneInMod === m.checkpoints.length;
-    const isCur = i === modIdx;
-    const btn = document.createElement('button');
-    btn.onclick = () => selectModule(i);
-    btn.className = `text-left p-3 rounded-lg border transition flex items-start gap-2.5 shrink-0 lg:w-full cursor-pointer ${
-      isCur ? 'bg-sky-500/15 border-sky-400 shadow-sm' : 'bg-[var(--card)]/50 border-transparent hover:border-[var(--card-border)]'
-    }`;
-    btn.innerHTML = `
-      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5 ${
-        allDone ? 'bg-emerald-500/20 text-emerald-400' : isCur ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-400'
-      }">${allDone ? '✓' : m.id}</span>
+    function renderSidebar() {
+      const nav = document.getElementById('module-list');
+      nav.innerHTML = '';
+      MODULES.forEach((m, i) => {
+        const doneInMod = m.checkpoints.filter((_, ci) => checkedItems.has(`${m.id}-${ci}`)).length;
+        const allDone = doneInMod === m.checkpoints.length;
+        const isCur = i === modIdx;
+        const btn = document.createElement('button');
+        btn.onclick = () => selectModule(i);
+        btn.className = `text-left p-3 rounded-lg border transition flex items-start gap-2.5 shrink-0 lg:w-full cursor-pointer ${isCur ? 'bg-sky-500/15 border-sky-400 shadow-sm' : 'bg-[var(--card)]/50 border-transparent hover:border-[var(--card-border)]'
+          }`;
+        btn.innerHTML = `
+      <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-bold shrink-0 mt-0.5 ${allDone ? 'bg-emerald-500/20 text-emerald-400' : isCur ? 'bg-sky-500 text-slate-950' : 'bg-slate-800 text-slate-400'
+          }">${allDone ? '✓' : m.id}</span>
       <div class="min-w-0 flex-1">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-mono uppercase text-sky-400">Module ${m.id}</span>
+          <span class="text-[10px] font-mono uppercase text-sky-400">${m.id <= 6 ? 'Phase ' + m.id : 'Capstone'}</span>
           <span class="text-[10px] font-mono text-[var(--muted-foreground)]">${m.pacing}</span>
         </div>
         <div class="text-xs font-semibold truncate text-[var(--foreground)]">${m.title}</div>
       </div>
     `;
-    nav.appendChild(btn);
-  });
+        nav.appendChild(btn);
+      });
 
-  document.getElementById('progress-text').textContent = `${checkedItems.size} / ${totalCheckpoints}`;
-  document.getElementById('progress-bar').style.width = `${totalCheckpoints ? Math.round((checkedItems.size / totalCheckpoints) * 100) : 0}%`;
-}
+      document.getElementById('progress-text').textContent = `${checkedItems.size} / ${totalCheckpoints}`;
+      document.getElementById('progress-bar').style.width = `${totalCheckpoints ? Math.round((checkedItems.size / totalCheckpoints) * 100) : 0}%`;
+    }
 
-function selectModule(i) {
-  modIdx = i;
-  chunkIdx = 0;
-  const m = MODULES[i];
+    function selectModule(i) {
+      modIdx = i;
+      chunkIdx = 0;
+      const m = MODULES[i];
 
-  document.getElementById('mod-badge').textContent = `Module ${m.id} of ${MODULES.length}`;
-  document.getElementById('mod-pacing').textContent = `⏱️ Est. ${m.pacing}`;
-  document.getElementById('mod-title').textContent = `Module ${m.id}: ${m.title}`;
-  document.getElementById('mod-bridge').textContent = m.bridge;
-  document.getElementById('mod-objectives').innerHTML = m.objectives.map(o => `<li>${o}</li>`).join('');
+      document.getElementById('mod-badge').textContent = m.id <= 6 ? `Phase ${m.id} of 6` : 'Final Capstone Project';
+      document.getElementById('mod-pacing').textContent = `⏱️ Est. ${m.pacing}`;
+      document.getElementById('mod-title').textContent = m.title;
+      document.getElementById('mod-bridge').textContent = m.bridge;
+      document.getElementById('mod-objectives').innerHTML = m.objectives.map(o => `<li>${o}</li>`).join('');
 
-  document.getElementById('btn-prev').disabled = i === 0;
-  document.getElementById('btn-prev').style.opacity = i === 0 ? '0.4' : '1';
-  document.getElementById('btn-next').disabled = i === MODULES.length - 1;
-  document.getElementById('btn-next').style.opacity = i === MODULES.length - 1 ? '0.4' : '1';
+      document.getElementById('btn-prev').disabled = i === 0;
+      document.getElementById('btn-prev').style.opacity = i === 0 ? '0.4' : '1';
+      document.getElementById('btn-next').disabled = i === MODULES.length - 1;
+      document.getElementById('btn-next').style.opacity = i === MODULES.length - 1 ? '0.4' : '1';
 
-  renderCheckpoints();
-  selectChunk(0);
-  mountSandbox(m.id);
-  renderSidebar();
-}
+      renderCheckpoints();
+      selectChunk(0);
+      mountSandbox(m.id);
+      renderSidebar();
+    }
 
-function renderCheckpoints() {
-  const m = MODULES[modIdx];
-  document.getElementById('mod-checkpoints').innerHTML = m.checkpoints.map((txt, ci) => {
-    const key = `${m.id}-${ci}`;
-    const isChk = checkedItems.has(key);
-    return `<label class="flex items-start gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background)]/60 border border-[var(--border)] hover:border-emerald-500/40">
+    function renderCheckpoints() {
+      const m = MODULES[modIdx];
+      document.getElementById('mod-checkpoints').innerHTML = m.checkpoints.map((txt, ci) => {
+        const key = `${m.id}-${ci}`;
+        const isChk = checkedItems.has(key);
+        return `<label class="flex items-start gap-2 cursor-pointer p-2 rounded-lg bg-[var(--background)]/60 border border-[var(--border)] hover:border-emerald-500/40">
       <input type="checkbox" ${isChk ? 'checked' : ''} onchange="toggleCheckpoint('${key}')" class="accent-emerald-400 mt-0.5" />
       <span class="${isChk ? 'line-through text-[var(--muted-foreground)]' : ''}">${txt}</span>
     </label>`;
-  }).join('');
-}
+      }).join('');
+    }
 
-function toggleCheckpoint(key) {
-  if (checkedItems.has(key)) checkedItems.delete(key); else checkedItems.add(key);
-  localStorage.setItem('mvclass_checkpoints_v2', JSON.stringify([...checkedItems]));
-  renderCheckpoints();
-  renderSidebar();
-}
+    function toggleCheckpoint(key) {
+      if (checkedItems.has(key)) checkedItems.delete(key); else checkedItems.add(key);
+      localStorage.setItem('mvclass_checkpoints_v2', JSON.stringify([...checkedItems]));
+      renderCheckpoints();
+      renderSidebar();
+    }
 
-function fmtInline(s) {
-  return String(s).replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800/80 text-sky-300 font-mono text-[11px]">$1</code>');
-}
+    function fmtInline(s) {
+      return String(s).replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800/80 text-sky-300 font-mono text-[11px]">$1</code>');
+    }
 
-function selectChunk(ci) {
-  chunkIdx = ci;
-  const m = MODULES[modIdx];
-  const c = m.chunks[ci];
+    function selectChunk(ci) {
+      chunkIdx = ci;
+      const m = MODULES[modIdx];
+      const c = m.chunks[ci];
 
-  document.getElementById('chunk-tabs').innerHTML = m.chunks.map((ch, idx) => {
-    const active = idx === ci;
-    const isChal = ch.isChallenge;
-    const cls = active
-      ? (isChal ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-sky-500 text-slate-950 font-bold')
-      : (isChal ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
-    return `<button onclick="selectChunk(${idx})" class="px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${cls}">${ch.tab}</button>`;
-  }).join('');
+      document.getElementById('chunk-tabs').innerHTML = m.chunks.map((ch, idx) => {
+        const active = idx === ci;
+        const isChal = ch.isChallenge;
+        const cls = active
+          ? (isChal ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-sky-500 text-slate-950 font-bold')
+          : (isChal ? 'bg-amber-500/15 text-amber-300 border border-amber-500/40' : 'bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]');
+        return `<button onclick="selectChunk(${idx})" class="px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${cls}">${ch.tab}</button>`;
+      }).join('');
 
-  document.getElementById('chunk-title').textContent = c.title;
+      document.getElementById('chunk-title').textContent = c.title;
 
-  // Populate all 6 parts!
-  document.getElementById('p1-what').innerHTML = fmtInline(c.whatItIs);
-  document.getElementById('p2-why').innerHTML = fmtInline(c.whyItMatters);
-  document.getElementById('p3-how').innerHTML = c.howItWorks.map(step => `<li>${fmtInline(step)}</li>`).join('');
-  document.getElementById('p4-snippet').textContent = c.codeBreakdown.snippet;
-  document.getElementById('p4-lines').innerHTML = c.codeBreakdown.lines.map(item => `
+      // Populate all 6 parts!
+      document.getElementById('p1-what').innerHTML = fmtInline(c.whatItIs);
+      document.getElementById('p2-why').innerHTML = fmtInline(c.whyItMatters);
+      document.getElementById('p3-how').innerHTML = c.howItWorks.map(step => `<li>${fmtInline(step)}</li>`).join('');
+      document.getElementById('p4-snippet').textContent = c.codeBreakdown.snippet;
+      document.getElementById('p4-lines').innerHTML = c.codeBreakdown.lines.map(item => `
     <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3 p-2 rounded-lg bg-[var(--card)]/70 border border-[var(--border)]">
-      <code class="font-mono text-[11px] text-sky-300 shrink-0">${item.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</code>
+      <code class="font-mono text-[11px] text-sky-300 shrink-0">${item.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</code>
       <span class="text-xs text-[var(--foreground)]">${fmtInline(item.explain)}</span>
     </div>
   `).join('');
-  document.getElementById('p5-mistakes').innerHTML = c.commonMistakes.map(ms => `<li>${fmtInline(ms)}</li>`).join('');
-  document.getElementById('p6-task').textContent = c.tryIt.task;
-  document.getElementById('p6-expected').textContent = c.tryIt.expected;
+      document.getElementById('p5-mistakes').innerHTML = c.commonMistakes.map(ms => `<li>${fmtInline(ms)}</li>`).join('');
+      document.getElementById('p6-task').textContent = c.tryIt.task;
+      document.getElementById('p6-expected').textContent = c.tryIt.expected;
 
-  // Self-check
-  document.getElementById('chunk-check-q').textContent = c.q;
-  document.getElementById('chunk-check-a').textContent = c.a;
-  document.getElementById('chunk-check-a').classList.add('hidden');
-  document.getElementById('btn-selfcheck').textContent = 'Reveal Answer';
+      // Self-check
+      document.getElementById('chunk-check-q').textContent = c.q;
+      document.getElementById('chunk-check-a').textContent = c.a;
+      document.getElementById('chunk-check-a').classList.add('hidden');
+      document.getElementById('btn-selfcheck').textContent = 'Reveal Answer';
 
-  // Live C# editor
-  document.getElementById('editor-heading').textContent = `Live C# Runner — ${c.tab}`;
-  document.getElementById('ch-code').value = c.code;
-  document.getElementById('vs-image-gallery-wrap').classList.add('hidden');
-  document.getElementById('vs-run-output').textContent = `Loaded ${c.tab}. Click "▶ Run C# Now (Console + Real OpenCV Images)" to run on .NET 10!`;
-  document.getElementById('vs-run-meta').textContent = 'Ready';
+      // Live C# editor
+      document.getElementById('editor-heading').textContent = `Live C# Runner — ${c.tab}`;
+      document.getElementById('ch-code').value = c.code;
+      document.getElementById('vs-image-gallery-wrap').classList.add('hidden');
+      document.getElementById('vs-run-output').textContent = `Loaded ${c.tab}. Click "▶ Run C# Now (Console + Real OpenCV Images)" to run on .NET 10!`;
+      document.getElementById('vs-run-meta').textContent = 'Ready';
 
-  const auto = document.getElementById('chk-autosync-vs');
-  if (bridgeConnected && auto && auto.checked) syncToVS(true);
-}
-
-function toggleSelfCheck() {
-  const a = document.getElementById('chunk-check-a');
-  const b = document.getElementById('btn-selfcheck');
-  const h = a.classList.contains('hidden');
-  a.classList.toggle('hidden', !h);
-  b.textContent = h ? 'Hide Answer' : 'Reveal Answer';
-}
-
-function navigateModule(d) { selectModule(Math.max(0, Math.min(MODULES.length - 1, modIdx + d))); }
-function toggleTheme() { document.documentElement.classList.toggle('light'); document.documentElement.classList.toggle('dark'); }
-function resetChunkCode() { document.getElementById('ch-code').value = MODULES[modIdx].chunks[chunkIdx].code; }
-function copyChunkCode() {
-  navigator.clipboard.writeText(document.getElementById('ch-code').value);
-  const b = document.getElementById('btn-copy-code'); b.textContent = '✓ Copied';
-  setTimeout(() => b.textContent = 'Copy', 1500);
-}
-
-// ============================================================================
-// LOCAL BRIDGE API
-// ============================================================================
-async function checkBridge() {
-  const badge = document.getElementById('vs-bridge-badge');
-  try {
-    const r = await fetch('/api/status'); if (!r.ok) throw new Error();
-    bridgeConnected = true;
-    badge.textContent = '🟢 Linked to Visual Studio (Program.cs)';
-    badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
-  } catch {
-    bridgeConnected = false;
-    badge.textContent = '⚪ Offline Study Mode (Run Start_MV_Academy.bat for Live C#)';
-    badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
-  }
-}
-
-async function syncToVS(silent = false) {
-  const code = document.getElementById('ch-code').value;
-  try {
-    const r = await fetch('/api/sync-vs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chapterId: MODULES[modIdx].id, code }) });
-    const d = await r.json();
-    if (d.ok && !silent) {
-      document.getElementById('vs-run-meta').textContent = '✓ Synced to Program.cs';
-      document.getElementById('vs-run-output').textContent = `[VISUAL STUDIO SYNC OK]\n${d.message}`;
+      const auto = document.getElementById('chk-autosync-vs');
+      if (bridgeConnected && auto && auto.checked) syncToVS(true);
     }
-  } catch { if (!silent) document.getElementById('vs-run-output').textContent = 'Bridge offline.'; }
-}
 
-async function runCSharp(mode = 'console') {
-  const code = document.getElementById('ch-code').value;
-  const out = document.getElementById('vs-run-output');
-  const meta = document.getElementById('vs-run-meta');
-  const gw = document.getElementById('vs-image-gallery-wrap');
-  const gal = document.getElementById('vs-image-gallery');
-  document.getElementById('btn-run-console').disabled = true;
-  document.getElementById('btn-run-windows').disabled = true;
-  meta.textContent = 'Compiling & running .NET 10 + OpenCvSharp...';
-  out.textContent = '> Compiling and executing on MVLessons.csproj...';
-  try {
-    const r = await fetch('/api/run-csharp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chapterId: MODULES[modIdx].id, code, mode }) });
-    const d = await r.json();
-    if (d.ok) {
-      meta.textContent = `✓ Exit Code 0 (${d.elapsedMs} ms) • Synced with Program.cs`;
-      out.textContent = (d.stdout && d.stdout.trim()) ? d.stdout : '[Completed with Exit Code 0]';
-      if (d.images && d.images.length > 0) {
-        gw.classList.remove('hidden');
-        document.getElementById('vs-img-count').textContent = `${d.images.length} OpenCV image(s) — click to zoom`;
-        gal.innerHTML = d.images.map(im => `
+    function toggleSelfCheck() {
+      const a = document.getElementById('chunk-check-a');
+      const b = document.getElementById('btn-selfcheck');
+      const h = a.classList.contains('hidden');
+      a.classList.toggle('hidden', !h);
+      b.textContent = h ? 'Hide Answer' : 'Reveal Answer';
+    }
+
+    function navigateModule(d) { selectModule(Math.max(0, Math.min(MODULES.length - 1, modIdx + d))); }
+    function toggleTheme() { document.documentElement.classList.toggle('light'); document.documentElement.classList.toggle('dark'); }
+    function resetChunkCode() { document.getElementById('ch-code').value = MODULES[modIdx].chunks[chunkIdx].code; }
+    function copyChunkCode() {
+      navigator.clipboard.writeText(document.getElementById('ch-code').value);
+      const b = document.getElementById('btn-copy-code'); b.textContent = '✓ Copied';
+      setTimeout(() => b.textContent = 'Copy', 1500);
+    }
+
+    // ============================================================================
+    // LOCAL BRIDGE API
+    // ============================================================================
+    async function checkBridge() {
+      const badge = document.getElementById('vs-bridge-badge');
+      try {
+        const r = await fetch('/api/status'); if (!r.ok) throw new Error();
+        bridgeConnected = true;
+        badge.textContent = '🟢 Linked to Visual Studio (Program.cs)';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } catch {
+        bridgeConnected = false;
+        badge.textContent = '⚪ Offline Study Mode (Run Start_MV_Academy.bat for Live C#)';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+    }
+
+    async function syncToVS(silent = false) {
+      const code = document.getElementById('ch-code').value;
+      try {
+        const r = await fetch('/api/sync-vs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chapterId: MODULES[modIdx].id, code }) });
+        const d = await r.json();
+        if (d.ok && !silent) {
+          document.getElementById('vs-run-meta').textContent = '✓ Synced to Program.cs';
+          document.getElementById('vs-run-output').textContent = `[VISUAL STUDIO SYNC OK]\n${d.message}`;
+        }
+      } catch { if (!silent) document.getElementById('vs-run-output').textContent = 'Bridge offline.'; }
+    }
+
+    async function runCSharp(mode = 'console') {
+      const code = document.getElementById('ch-code').value;
+      const out = document.getElementById('vs-run-output');
+      const meta = document.getElementById('vs-run-meta');
+      const gw = document.getElementById('vs-image-gallery-wrap');
+      const gal = document.getElementById('vs-image-gallery');
+      document.getElementById('btn-run-console').disabled = true;
+      document.getElementById('btn-run-windows').disabled = true;
+      meta.textContent = 'Compiling & running .NET 10 + OpenCvSharp...';
+      out.textContent = '> Compiling and executing on MVLessons.csproj...';
+      try {
+        const r = await fetch('/api/run-csharp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chapterId: MODULES[modIdx].id, code, mode }) });
+        const d = await r.json();
+        if (d.ok) {
+          meta.textContent = `✓ Exit Code 0 (${d.elapsedMs} ms) • Synced with Program.cs`;
+          out.textContent = (d.stdout && d.stdout.trim()) ? d.stdout : '[Completed with Exit Code 0]';
+          if (d.images && d.images.length > 0) {
+            gw.classList.remove('hidden');
+            document.getElementById('vs-img-count').textContent = `${d.images.length} OpenCV image(s) — click to zoom`;
+            gal.innerHTML = d.images.map(im => `
           <a href="${im.url}" target="_blank" class="block bg-[var(--card)] border border-[var(--card-border)] hover:border-emerald-400 rounded-lg overflow-hidden transition">
             <div class="px-2.5 py-1.5 bg-[var(--background)] border-b border-[var(--card-border)] text-[11px] font-mono text-emerald-300 truncate">${im.title} ↗</div>
             <div class="p-2 flex items-center justify-center bg-black/50 min-h-[130px]"><img src="${im.url}" class="max-h-52 w-auto object-contain rounded" /></div>
           </a>`).join('');
-      } else gw.classList.add('hidden');
-    } else {
-      gw.classList.add('hidden');
-      meta.textContent = `✗ Exit Code ${d.exitCode}`;
-      out.textContent = `[BUILD / RUNTIME ERROR]\n${d.stdout || ''}\n${d.stderr || d.error || ''}`.trim();
-    }
-  } catch {
-    meta.textContent = '✗ Bridge Offline';
-    out.textContent = 'Start Learning\\Start_MV_Academy.bat to run C# live from the browser.';
-  } finally {
-    document.getElementById('btn-run-console').disabled = false;
-    document.getElementById('btn-run-windows').disabled = false;
-  }
-}
-
-async function restoreBackup() {
-  try {
-    const r = await fetch('/api/restore-backup', { method: 'POST', body: '{}' });
-    const d = await r.json();
-    document.getElementById('vs-run-output').textContent = d.message || d.error;
-  } catch { document.getElementById('vs-run-output').textContent = 'Bridge offline.'; }
-}
-
-// ============================================================================
-// INTERACTIVE VISUAL SANDBOXES (1 PER MODULE)
-// ============================================================================
-function mountSandbox(id) {
-  const ctrl = document.getElementById('lab-controls');
-  const stage = document.getElementById('lab-stage');
-  const sub = document.getElementById('lab-subtitle');
-  const out = document.getElementById('lab-readout');
-
-  if (id === 1) {
-    sub.textContent = "Hover Traffic Light to Read Exact BGR Values";
-    ctrl.innerHTML = `<div class="flex items-center gap-3"><span>Brightness Boost: <strong id="m1b" class="text-sky-400">+0</strong></span><input id="m1s" type="range" min="0" max="140" step="20" value="0" class="accent-sky-400" /></div>`;
-    stage.innerHTML = `<canvas id="m1c" width="220" height="240" class="border border-slate-700 rounded cursor-crosshair"></canvas>`;
-    let boost = 0, px = 110, py = 50;
-    const draw = () => {
-      document.getElementById('m1b').textContent = '+' + boost;
-      const cv = document.getElementById('m1c'), ctx = cv.getContext('2d');
-      const cl = v => Math.min(255, v + boost);
-      ctx.fillStyle = `rgb(${cl(30)},${cl(30)},${cl(30)})`; ctx.fillRect(0, 0, 220, 240);
-      [[110,50,255,0,0],[110,120,255,255,0],[110,190,0,220,0]].forEach(([x,y,r,g,b]) => {
-        ctx.fillStyle = `rgb(${cl(r)},${cl(g)},${cl(b)})`; ctx.beginPath(); ctx.arc(x,y,26,0,Math.PI*2); ctx.fill();
-      });
-      const d = ctx.getImageData(px, py, 1, 1).data;
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2); ctx.stroke();
-      out.textContent = `img.At<Vec3b>(y=${py}, x=${px}) => B=${d[2]} G=${d[1]} R=${d[0]}   (Clamped at 255!)`;
-    };
-    document.getElementById('m1s').oninput = e => { boost = +e.target.value; draw(); };
-    const cv = document.getElementById('m1c');
-    cv.onmousemove = cv.onclick = e => {
-      const r = cv.getBoundingClientRect();
-      px = Math.max(0, Math.min(219, Math.round((e.clientX - r.left) * 220 / r.width)));
-      py = Math.max(0, Math.min(239, Math.round((e.clientY - r.top) * 240 / r.height)));
-      draw();
-    };
-    draw();
-  }
-  else if (id === 2) {
-    sub.textContent = "Bottle Cap HSV Sorter — Click a Slot to Inspect";
-    ctrl.innerHTML = `<div class="flex gap-2 items-center"><span>Inspect Slot:</span>
-      <button onclick="m2Slot(0)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer">Slot 1 (Red)</button>
-      <button onclick="m2Slot(1)" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">Slot 2 (Green)</button>
-      <button onclick="m2Slot(2)" class="px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40 cursor-pointer">Slot 3 (Blue)</button>
-    </div>`;
-    stage.innerHTML = `<canvas id="m2c" width="380" height="200" class="border border-slate-700 rounded"></canvas>`;
-    const caps = [
-      { x: 70, col: '#f00000', hsv: 'H=0 (or 179), S=255, V=240', lbl: 'RED CAP' },
-      { x: 190, col: '#00c800', hsv: 'H=60, S=255, V=200', lbl: 'GREEN CAP' },
-      { x: 310, col: '#0078f0', hsv: 'H=105, S=255, V=240', lbl: 'BLUE CAP' }
-    ];
-    window.m2Slot = idx => {
-      const cv = document.getElementById('m2c'), ctx = cv.getContext('2d');
-      ctx.fillStyle = '#2d2d2d'; ctx.fillRect(0, 0, 380, 200);
-      caps.forEach((c, i) => {
-        ctx.fillStyle = c.col; ctx.beginPath(); ctx.arc(c.x, 105, 34, 0, Math.PI*2); ctx.fill();
-        ctx.strokeStyle = i === idx ? '#facc15' : '#475569'; ctx.lineWidth = i === idx ? 3 : 1.5;
-        ctx.strokeRect(c.x - 45, 55, 90, 100);
-      });
-      out.textContent = `Slot ${idx+1} ROI => ${caps[idx].hsv}  ==>  ${caps[idx].lbl}`;
-    };
-    window.m2Slot(1);
-  }
-  else if (id === 3) {
-    sub.textContent = "Compare Salt & Pepper vs. MedianBlur(5)";
-    ctrl.innerHTML = `<div class="flex gap-2 items-center">
-      <button onclick="m3Draw(false)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer">Raw Noisy Camera</button>
-      <button onclick="m3Draw(true)" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">After MedianBlur(5)</button>
-    </div>`;
-    stage.innerHTML = `<canvas id="m3c" width="320" height="220" class="border border-slate-700 rounded"></canvas>`;
-    window.m3Draw = clean => {
-      const cv = document.getElementById('m3c'), ctx = cv.getContext('2d');
-      ctx.fillStyle = '#3c3c3c'; ctx.fillRect(0,0,320,220);
-      ctx.fillStyle = '#b4b4b4'; ctx.fillRect(80,50,160,120);
-      ctx.fillStyle = '#3c3c3c'; ctx.beginPath(); ctx.arc(160,110,26,0,Math.PI*2); ctx.fill();
-      if (!clean) {
-        for (let i = 0; i < 450; i++) {
-          ctx.fillStyle = i % 2 === 0 ? '#fff' : '#000';
-          ctx.fillRect((i * 73) % 320, (i * 41) % 220, 2, 2);
+          } else gw.classList.add('hidden');
+        } else {
+          gw.classList.add('hidden');
+          meta.textContent = `✗ Exit Code ${d.exitCode}`;
+          out.textContent = `[BUILD / RUNTIME ERROR]\n${d.stdout || ''}\n${d.stderr || d.error || ''}`.trim();
         }
+      } catch {
+        meta.textContent = '✗ Bridge Offline';
+        out.textContent = 'Start Learning\\Start_MV_Academy.bat to run C# live from the browser.';
+      } finally {
+        document.getElementById('btn-run-console').disabled = false;
+        document.getElementById('btn-run-windows').disabled = false;
       }
-      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.5; ctx.strokeRect(12,12,50,50);
-      out.textContent = clean ? 'MedianBlur(5): Salt & Pepper dots = 0 | Noise Std = 0.0 | Edge Jump = 120.0 / 120' : 'Raw Camera: Noise Std ≈ 19.2 | Extreme Spikes (0/255) = 72 in yellow flat ROI!';
-    };
-    window.m3Draw(false);
-  }
-  else if (id === 4) {
-    sub.textContent = "Global Threshold vs. Adaptive Threshold + Morphology";
-    ctrl.innerHTML = `<div class="flex gap-2 items-center">
-      <button onclick="m4Draw('raw')" class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] cursor-pointer">1. Shadowed Raw</button>
-      <button onclick="m4Draw('global')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer">2. Global (Fails)</button>
-      <button onclick="m4Draw('adapt')" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">3. Adaptive + Open/Close</button>
-    </div>`;
-    stage.innerHTML = `<canvas id="m4c" width="340" height="200" class="border border-slate-700 rounded"></canvas>`;
-    window.m4Draw = mode => {
-      const cv = document.getElementById('m4c'), ctx = cv.getContext('2d');
-      if (mode === 'raw') {
-        const g = ctx.createLinearGradient(0,0,340,0); g.addColorStop(0,'#1e293b'); g.addColorStop(1,'#94a3b8');
-        ctx.fillStyle = g; ctx.fillRect(0,0,340,200);
-        ctx.fillStyle = '#64748b'; ctx.fillRect(40,55,80,90);
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(245,100,42,0,Math.PI*2); ctx.fill();
-        out.textContent = 'Left square in shadow is darker than right background!';
-      } else if (mode === 'global') {
-        ctx.fillStyle = '#000'; ctx.fillRect(0,0,190,200); ctx.fillStyle = '#fff'; ctx.fillRect(190,0,150,200);
-        out.textContent = 'Global Threshold FAILS: Left part vanishes and right background turns solid white!';
-      } else {
-        ctx.fillStyle = '#000'; ctx.fillRect(0,0,340,200);
-        ctx.fillStyle = '#fff'; ctx.fillRect(40,55,80,90); ctx.beginPath(); ctx.arc(245,100,42,0,Math.PI*2); ctx.fill();
-        out.textContent = 'Adaptive Threshold + Morphology Open/Close: Both parts extracted cleanly with 0 dust!';
-      }
-    };
-    window.m4Draw('adapt');
-  }
-  else if (id === 5) {
-    sub.textContent = "Calibrated Precision Washer Inspector (10 px = 1 mm)";
-    ctrl.innerHTML = `<div class="flex items-center gap-3"><span>Hole Diameter: <strong id="m5h" class="text-sky-400">3.0 mm</strong></span><input id="m5s" type="range" min="18" max="46" step="2" value="30" class="accent-sky-400" /></div>`;
-    stage.innerHTML = `<canvas id="m5c" width="260" height="210" class="border border-slate-700 rounded"></canvas>`;
-    const draw = () => {
-      const holePx = +document.getElementById('m5s').value;
-      const holeMm = (holePx / 10).toFixed(1);
-      document.getElementById('m5h').textContent = holeMm + ' mm';
-      const ok = Math.abs(holePx/10 - 3.0) <= 0.3;
-      const cv = document.getElementById('m5c'), ctx = cv.getContext('2d');
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(0,0,260,210);
-      ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(130,110,45,0,Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(130,110,holePx/2,0,Math.PI*2); ctx.fill();
-      ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(130,110,45,0,Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(130,110,holePx/2,0,Math.PI*2); ctx.stroke();
-      out.textContent = `Outer = 8.0mm (OK) | Inner Hole = ${holePx} px ÷ 10 px/mm = ${holeMm} mm  ==>  ${ok ? 'PASS (OK)' : 'REJECT: OUT OF SPEC (3.0 ± 0.3mm)'}`;
-    };
-    document.getElementById('m5s').oninput = draw;
-    draw();
-  }
-  else if (id === 6) {
-    sub.textContent = "6-Stage Factory Bracket Station — Inject Real Defects";
-    ctrl.innerHTML = `<div class="flex flex-wrap gap-1.5">
-      ${[['good','✓ Good'],['hole','✗ Missing Hole'],['sticker','✗ No QC Sticker'],['blur','⚠️ Blurry Lens']].map(([k,l]) => `<button onclick="m6Draw('${k}')" class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-amber-400 cursor-pointer">${l}</button>`).join('')}
-    </div>`;
-    stage.innerHTML = `<canvas id="m6c" width="360" height="220" class="border border-slate-700 rounded"></canvas>`;
-    window.m6Draw = s => {
-      const cv = document.getElementById('m6c'), ctx = cv.getContext('2d');
-      ctx.fillStyle = '#2d2d2d'; ctx.fillRect(0,0,360,220);
-      ctx.filter = s === 'blur' ? 'blur(3.5px)' : 'none';
-      ctx.fillStyle = '#b9b9b9'; ctx.fillRect(60,55,240,120);
-      ctx.fillStyle = '#2d2d2d'; ctx.beginPath(); ctx.arc(115,115,15,0,Math.PI*2); ctx.fill();
-      if (s !== 'hole') { ctx.beginPath(); ctx.arc(245,115,15,0,Math.PI*2); ctx.fill(); }
-      if (s !== 'sticker') { ctx.fillStyle = '#00c800'; ctx.fillRect(165,98,30,34); }
-      ctx.filter = 'none';
-      const ok = s === 'good';
-      ctx.strokeStyle = ok ? '#22c55e' : '#ef4444'; ctx.lineWidth = 2; ctx.strokeRect(60,55,240,120);
-      const txt = ok ? 'PASS (OK) | 24.0×14.0mm | 2/2 Holes | QC Sticker YES'
-        : s === 'hole' ? 'REJECT: HOLES=1/2 (Missing Right Mounting Hole)'
-        : s === 'sticker' ? 'REJECT: NO QC STICKER (HSV Green Check Failed)'
-        : 'REJECT: BLURRY LENS (Focus Score = 4 < 80)';
-      out.textContent = `6-Stage Verdict ==> ${txt}`;
-    };
-    window.m6Draw('good');
-  }
-}
+    }
 
-window.addEventListener('DOMContentLoaded', async () => {
-  selectModule(0);
-  await checkBridge();
-});
-</script>
+    async function restoreBackup() {
+      try {
+        const r = await fetch('/api/restore-backup', { method: 'POST', body: '{}' });
+        const d = await r.json();
+        document.getElementById('vs-run-output').textContent = d.message || d.error;
+      } catch { document.getElementById('vs-run-output').textContent = 'Bridge offline.'; }
+    }
+
+    // ============================================================================
+    // INTERACTIVE VISUAL SANDBOXES (7 TAILORED LABS: PHASES 1-6 + CAPSTONE)
+    // ============================================================================
+    function mountSandbox(id) {
+      const ctrl = document.getElementById('lab-controls');
+      const stage = document.getElementById('lab-stage');
+      const sub = document.getElementById('lab-subtitle');
+      const out = document.getElementById('lab-readout');
+
+      if (id === 1) {
+        sub.textContent = "Unmanaged C++ RAM Monitor: Missing Dispose() vs ResourcesTracker";
+        ctrl.innerHTML = `<div class="flex flex-wrap gap-2 items-center">
+          <button onclick="p1Sim(false)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer">❌ No Dispose (Memory Leak!)</button>
+          <button onclick="p1Sim(true)" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 cursor-pointer">✅ using var / ResourcesTracker (Flat RAM)</button>
+        </div>`;
+        stage.innerHTML = `<canvas id="p1c" width="380" height="190" class="border border-slate-700 rounded"></canvas>`;
+        window.p1Sim = safe => {
+          const cv = document.getElementById('p1c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 380, 190);
+          ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+          for (let y = 30; y <= 160; y += 32) { ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(360, y); ctx.stroke(); }
+          ctx.strokeStyle = safe ? '#22c55e' : '#ef4444'; ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let x = 0; x <= 310; x += 10) {
+            const y = safe ? 142 - (x % 20 === 0 ? 4 : 0) : Math.max(18, 145 - x * 0.42);
+            if (x === 0) ctx.moveTo(45 + x, y); else ctx.lineTo(45 + x, y);
+          }
+          ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace';
+          ctx.fillText('RAM (MB)', 6, 20); ctx.fillText('0 -> 10,000 Frames', 140, 180);
+          ctx.fillStyle = safe ? '#4ade80' : '#f87171'; ctx.font = 'bold 12px monospace';
+          ctx.fillText(safe ? 'FLAT 68 MB — 24/7 SAFE!' : 'LEAKING -> OutOfMemory CRASH!', 80, 45);
+          out.textContent = safe
+            ? 'ResourcesTracker: Every C++ Mat disposed deterministically per frame => RAM Delta = 0 MB across 10,000 frames!'
+            : 'Missing Dispose(): 3 leaked Mats/frame x 30 FPS => +1,080 MB/min => Factory station crashes mid-shift!';
+        };
+        window.p1Sim(true);
+      }
+      else if (id === 2) {
+        sub.textContent = "Classical Washer Metrology: Diameter (80±4 px) + Circularity (>=0.85)";
+        ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-4">
+          <label>Diameter: <strong id="p2d" class="text-sky-400">80 px</strong> <input id="p2sd" type="range" min="54" max="100" step="2" value="80" class="accent-sky-400 w-24" /></label>
+          <label>Squash (Ovality): <strong id="p2o" class="text-amber-400">1.00</strong> <input id="p2so" type="range" min="0.55" max="1.0" step="0.05" value="1.0" class="accent-amber-400 w-24" /></label>
+        </div>`;
+        stage.innerHTML = `<canvas id="p2c" width="280" height="190" class="border border-slate-700 rounded"></canvas>`;
+        const draw = () => {
+          const d = +document.getElementById('p2sd').value, ov = +document.getElementById('p2so').value;
+          document.getElementById('p2d').textContent = d + ' px';
+          document.getElementById('p2o').textContent = ov.toFixed(2);
+          const circ = (2 * Math.sqrt(ov) / (1 + ov));
+          const pass = Math.abs(d - 80) <= 4 && circ >= 0.85;
+          const cv = document.getElementById('p2c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 280, 190);
+          ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.ellipse(140, 95, d / 2, (d / 2) * ov, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.arc(140, 95, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = pass ? '#22c55e' : '#ef4444'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(140, 95, d / 2, (d / 2) * ov, 0, 0, Math.PI * 2); ctx.stroke();
+          out.textContent = `Center=(140,95) | Outer Diam=${d} px | Circularity=${circ.toFixed(2)}  ==>  ${pass ? 'PASS (OK)' : 'FAIL (OUT OF TOLERANCE)'}`;
+        };
+        document.getElementById('p2sd').oninput = draw;
+        document.getElementById('p2so').oninput = draw;
+        draw();
+      }
+      else if (id === 3) {
+        sub.textContent = "Interactive Optics Calculator: f ≈ (Sensor × WD) / FOV";
+        ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-4">
+          <label>Working Dist (WD): <strong id="p3wd" class="text-sky-400">300 mm</strong> <input id="p3swd" type="range" min="150" max="600" step="25" value="300" class="accent-sky-400 w-24" /></label>
+          <label>FOV Width: <strong id="p3fv" class="text-amber-400">100 mm</strong> <input id="p3sfv" type="range" min="40" max="300" step="10" value="100" class="accent-amber-400 w-24" /></label>
+        </div>`;
+        stage.innerHTML = `<canvas id="p3c" width="360" height="190" class="border border-slate-700 rounded"></canvas>`;
+        const draw = () => {
+          const wd = +document.getElementById('p3swd').value, fov = +document.getElementById('p3sfv').value;
+          document.getElementById('p3wd').textContent = wd + ' mm';
+          document.getElementById('p3fv').textContent = fov + ' mm';
+          const f = (8.8 * wd) / fov;
+          const mmPx = fov / 2448;
+          const defectPx = 0.20 / mmPx;
+          const cv = document.getElementById('p3c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 360, 190);
+          // Camera icon at top
+          ctx.fillStyle = '#38bdf8'; ctx.fillRect(160, 14, 40, 22);
+          ctx.fillStyle = '#0284c7'; ctx.fillRect(172, 36, 16, 10);
+          // Light cone down to conveyor
+          const coneW = Math.min(300, Math.max(50, fov * 1.0));
+          const beltY = 70 + (wd / 600) * 95;
+          ctx.fillStyle = 'rgba(56,189,248,0.15)';
+          ctx.beginPath(); ctx.moveTo(180, 46); ctx.lineTo(180 - coneW / 2, beltY); ctx.lineTo(180 + coneW / 2, beltY); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#38bdf8'; ctx.stroke();
+          ctx.fillStyle = '#475569'; ctx.fillRect(20, beltY, 320, 12);
+          ctx.fillStyle = '#facc15'; ctx.font = 'bold 11px monospace';
+          ctx.fillText(`FOV = ${fov} mm | WD = ${wd} mm`, 105, beltY + 26);
+          out.textContent = `5MP (8.8mm sensor) => Focal Length f = ${f.toFixed(1)} mm | Res = ${mmPx.toFixed(4)} mm/px | 0.2mm Crack = ${defectPx.toFixed(1)} px (${defectPx >= 3 ? 'OK' : 'TOO SMALL!'})`;
+        };
+        document.getElementById('p3swd').oninput = draw;
+        document.getElementById('p3sfv').oninput = draw;
+        draw();
+      }
+      else if (id === 4) {
+        sub.textContent = "Radial Lens Distortion (Barrel / Pincushion) & Undistortion Preview";
+        ctrl.innerHTML = `<div class="flex items-center gap-3">
+          <span>Distortion k1: <strong id="p4k" class="text-sky-400">0.00 (Undistorted)</strong></span>
+          <input id="p4sk" type="range" min="-0.35" max="0.35" step="0.05" value="-0.25" class="accent-sky-400 w-44" />
+        </div>`;
+        stage.innerHTML = `<canvas id="p4c" width="320" height="200" class="border border-slate-700 rounded"></canvas>`;
+        const draw = () => {
+          const k1 = +document.getElementById('p4sk').value;
+          const lbl = k1 < -0.02 ? `${k1.toFixed(2)} (Barrel)` : k1 > 0.02 ? `+${k1.toFixed(2)} (Pincushion)` : '0.00 (Calibrated Straight!)';
+          document.getElementById('p4k').textContent = lbl;
+          const cv = document.getElementById('p4c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 320, 200);
+          ctx.strokeStyle = Math.abs(k1) < 0.02 ? '#22c55e' : '#38bdf8'; ctx.lineWidth = 1.5;
+          const proj = (nx, ny) => {
+            const r2 = nx * nx + ny * ny;
+            const s = 1 + k1 * r2;
+            return [160 + nx * s * 110, 100 + ny * s * 75];
+          };
+          for (let gx = -1; gx <= 1.01; gx += 0.25) {
+            ctx.beginPath();
+            for (let gy = -1; gy <= 1.01; gy += 0.1) { const [x, y] = proj(gx, gy); if (gy === -1) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+          for (let gy = -1; gy <= 1.01; gy += 0.25) {
+            ctx.beginPath();
+            for (let gx = -1; gx <= 1.01; gx += 0.1) { const [x, y] = proj(gx, gy); if (gx === -1) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+            ctx.stroke();
+          }
+          out.textContent = Math.abs(k1) < 0.02 ? 'Cv2.Remap Undistorted: Straight lines restored -> +/-0.1mm metrology ready!' : `Lens Distortion active (k1=${k1.toFixed(2)}): Edges bow — calibrate with chessboard!`;
+        };
+        document.getElementById('p4sk').oninput = draw;
+        draw();
+      }
+      else if (id === 5) {
+        sub.textContent = "YOLO ONNX Post-Processing: Confidence Threshold & NMS Duplicate Suppression";
+        ctrl.innerHTML = `<div class="flex flex-wrap items-center gap-4">
+          <label>Confidence: <strong id="p5c" class="text-sky-400">50%</strong> <input id="p5sc" type="range" min="10" max="95" step="5" value="50" class="accent-sky-400 w-24" /></label>
+          <label class="flex items-center gap-1.5 cursor-pointer text-emerald-300 font-semibold"><input id="p5nms" type="checkbox" checked class="accent-emerald-400" /> Apply NMS (Remove Overlapping Boxes)</label>
+        </div>`;
+        stage.innerHTML = `<canvas id="p5cv" width="360" height="190" class="border border-slate-700 rounded"></canvas>`;
+        const preds = [
+          { x: 55, y: 55, w: 95, h: 42, sc: 92, lbl: 'Scratch', dup: false },
+          { x: 61, y: 60, w: 92, h: 39, sc: 78, lbl: 'Scratch', dup: true },
+          { x: 50, y: 51, w: 98, h: 45, sc: 64, lbl: 'Scratch', dup: true },
+          { x: 225, y: 95, w: 62, h: 55, sc: 88, lbl: 'Stain', dup: false },
+          { x: 165, y: 24, w: 50, h: 28, sc: 22, lbl: 'Noise', dup: false }
+        ];
+        const draw = () => {
+          const thr = +document.getElementById('p5sc').value, nms = document.getElementById('p5nms').checked;
+          document.getElementById('p5c').textContent = thr + '%';
+          const cv = document.getElementById('p5cv'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 360, 190);
+          ctx.fillStyle = '#94a3b8'; ctx.fillRect(30, 20, 300, 150);
+          let kept = 0;
+          preds.forEach(p => {
+            const pass = p.sc >= thr && (!nms || !p.dup);
+            if (!pass) return;
+            kept++;
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.strokeRect(p.x, p.y, p.w, p.h);
+            ctx.fillStyle = '#ef4444'; ctx.font = 'bold 11px monospace'; ctx.fillText(`${p.lbl} ${p.sc}%`, p.x, p.y - 4);
+          });
+          out.textContent = `Raw YOLO Boxes = 5  |  Threshold >= ${thr}% & NMS=${nms ? 'ON' : 'OFF'}  ==>  Final Defects Reported: ${kept}`;
+        };
+        document.getElementById('p5sc').oninput = draw;
+        document.getElementById('p5nms').onchange = draw;
+        draw();
+      }
+      else if (id === 6) {
+        sub.textContent = "PLC TCP Trigger → Bounded Channel<T> → OpenCV Worker → PASS/FAIL";
+        ctrl.innerHTML = `<div class="flex flex-wrap gap-2 items-center">
+          <button onclick="p6Trig(true)" class="px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-semibold cursor-pointer">⚡ Send PLC TRIGGER (Good Part)</button>
+          <button onclick="p6Trig(false)" class="px-3 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-semibold cursor-pointer">⚡ Send PLC TRIGGER (Defective Part)</button>
+        </div>`;
+        stage.innerHTML = `<canvas id="p6c" width="380" height="170" class="border border-slate-700 rounded"></canvas>`;
+        let seq = 0;
+        window.p6Trig = ok => {
+          seq++;
+          const ms = (8.5 + (seq * 1.7) % 6).toFixed(1);
+          const cv = document.getElementById('p6c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 380, 170);
+          const nodes = [[20, 60, 75, 48, 'PLC TCP', '#38bdf8'], [125, 60, 95, 48, 'Channel<T>', '#a855f7'], [250, 60, 110, 48, 'OpenCV Worker', ok ? '#22c55e' : '#ef4444']];
+          nodes.forEach(([x, y, w, h, lbl, col]) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = col; ctx.font = 'bold 11px monospace'; ctx.fillText(lbl, x + 8, y + 28);
+          });
+          ctx.fillStyle = '#94a3b8'; ctx.font = 'bold 14px monospace'; ctx.fillText('→', 102, 88); ctx.fillText('→', 228, 88);
+          ctx.fillStyle = ok ? '#4ade80' : '#f87171'; ctx.font = 'bold 12px monospace';
+          ctx.fillText(`Reply #${seq}: ${ok ? 'PASS' : 'FAIL'} (${ms} ms < 100ms budget)`, 48, 145);
+          out.textContent = `[127.0.0.1 TCP] Trigger #${seq} -> Channel<FrameJob> -> Background OpenCV -> Reply: ${ok ? 'PASS' : 'FAIL'} in ${ms} ms (WPF UI stayed 60 FPS!)`;
+        };
+        window.p6Trig(true);
+      }
+      else if (id === 7) {
+        sub.textContent = "Capstone Operator HMI — Stage 1 Classical mm + Stage 2 Surface Defect ROI";
+        ctrl.innerHTML = `<div class="flex flex-wrap gap-1.5">
+          ${[['good', '✓ Good Plate'], ['scratch', '✗ Surface Scratch'], ['stain', '✗ Oil Stain'], ['small', '✗ Undersized 19mm']].map(([k, l]) => `<button onclick="p7Draw('${k}')" class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--card-border)] hover:border-amber-400 cursor-pointer">${l}</button>`).join('')}
+        </div>`;
+        stage.innerHTML = `<canvas id="p7c" width="380" height="200" class="border border-slate-700 rounded"></canvas>`;
+        window.p7Draw = s => {
+          const cv = document.getElementById('p7c'), ctx = cv.getContext('2d');
+          ctx.fillStyle = '#282828'; ctx.fillRect(0, 0, 380, 200);
+          const pw = s === 'small' ? 185 : 240, x0 = (380 - pw) / 2;
+          ctx.fillStyle = '#bebebe'; ctx.fillRect(x0, 50, pw, 120);
+          if (s === 'scratch') {
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(115, 85); ctx.lineTo(190, 125); ctx.stroke();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.strokeRect(108, 78, 90, 54);
+          }
+          if (s === 'stain') {
+            ctx.fillStyle = '#554477'; ctx.beginPath(); ctx.arc(245, 115, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.strokeRect(224, 94, 42, 42);
+          }
+          const ok = s === 'good';
+          ctx.strokeStyle = s === 'small' ? '#ef4444' : '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(x0, 50, pw, 120);
+          const msg = ok ? 'PASS (OK) | 24.0×14.0mm | 0 Surface Defects | 6.2ms'
+            : s === 'scratch' ? 'NG:SURFACE_DEFECTS(1) [Scratch Detected in Stage 2 ROI]'
+              : s === 'stain' ? 'NG:SURFACE_DEFECTS(1) [Oil Stain Detected in Stage 2 ROI]'
+                : 'NG:BAD_DIM(19.0×14.0mm) [Failed Stage 1 Classical Gauge]';
+          ctx.fillStyle = ok ? '#22c55e' : '#ef4444'; ctx.font = 'bold 12px monospace'; ctx.fillText(msg, 12, 24);
+          out.textContent = `PLC Handshake (<100ms) ==> ${msg}`;
+        };
+        window.p7Draw('good');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      selectModule(0);
+      await checkBridge();
+    });
+  </script>
 </body>
+
 </html>

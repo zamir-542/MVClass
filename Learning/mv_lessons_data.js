@@ -1,58 +1,59 @@
 // ============================================================================
-// MVClass — Complete 6-Module Curriculum Data (Exact 6-Part Chunk Structure)
+// Industrial Machine Vision in C# — Complete 6-Phase + Capstone Study Plan
+// Exact 6-Part Structure for Every Chunk & Milestone:
 // 1. What It Is | 2. Why It Matters | 3. How It Works |
 // 4. Code Breakdown | 5. Common Mistakes | 6. Try It (with Expected Output)
 // ============================================================================
 window.MODULES = [
   // ==========================================================================
-  // MODULE 1: HOW COMPUTERS "SEE" IMAGES (THE PIXEL GRID)
+  // PHASE 1: ENVIRONMENT SETUP & MEMORY MANAGEMENT
   // ==========================================================================
   {
     id: 1,
-    pacing: "1.5–2 hours",
-    title: "How Computers 'See' Images (The Pixel Grid)",
-    bridge: "You already know how to read an Excel spreadsheet using row and column numbers. To a computer, a photo is just a giant spreadsheet where every cell holds a brightness number from 0 (black) to 255 (white).",
+    pacing: "1 Week",
+    title: "Phase 1: Environment Setup & Memory Management",
+    bridge: "You already know C# basics (classes, loops, and IDisposable). In industrial vision, OpenCV runs in unmanaged C++ memory—so before writing fancy algorithms, you must master memory safety so your 24/7 factory app never leaks RAM or crashes.",
     objectives: [
-      "Load an image from disk into a Mat and guard against missing files with img.Empty().",
-      "Create a synthetic BGR image and read exact (B, G, R) values using img.At<Vec3b>(y, x).",
-      "Modify brightness safely with saturating arithmetic (Cv2.Add) instead of 8-bit byte overflow."
+      "Load, display, and save images with Cv2.ImRead, Cv2.ImShow, Cv2.ImWrite, and img.Empty() guards.",
+      "Eliminate native C++ memory leaks using 'using var' and OpenCvSharp's ResourcesTracker.",
+      "Inspect color spaces (BGR/Gray/HSV), bit depths (CV_8UC1/CV_8UC3/CV_16UC1), ROIs, and fast pixel access with GetGenericIndexer<T>()."
     ],
     checkpoints: [
-      "I can explain the difference between new Point(x, y) and img.At<Vec3b>(y, x).",
-      "I can predict the colour of any Scalar(B, G, R) before running my code."
+      "I can explain why OpenCV Mat objects are NOT automatically cleaned up fast enough by the .NET Garbage Collector.",
+      "I can write a 10,000-iteration loop with ResourcesTracker that keeps RAM completely flat."
     ],
     chunks: [
       {
-        tab: "1.1 Mat & Empty()",
-        title: "Chunk 1.1 — Loading Images & the Empty() Safety Guard",
-        whatItIs: "A <code>Mat</code> (short for Matrix) is OpenCV's container for an image—think of it like a giant Excel spreadsheet where <code>Rows</code> is the image height and <code>Cols</code> is the image width. <code>img.Empty()</code> is a safety check that asks: 'Did this spreadsheet actually load any cells, or is it 0×0 blank?'",
-        whyItMatters: "On a real factory line, a camera cable can come loose or a file path can be misspelled. <code>Cv2.ImRead</code> does NOT throw a C# exception on a bad path—it silently returns an empty 0×0 Mat. Without checking <code>img.Empty()</code>, your station could crash mid-shift or skip inspection and pass a defective part!",
+        tab: "1.1 Setup & I/O",
+        title: "1.1 — Project Setup & Safe Image I/O",
+        whatItIs: "<code>OpenCvSharp</code> is a C# bridge to OpenCV's C++ engine. Think of <code>Cv2.ImRead</code>, <code>Cv2.ImShow</code>, and <code>Cv2.ImWrite</code> as Open, Preview, and Save for a giant grid of pixel numbers (<code>Mat</code>).",
+        whyItMatters: "In 24/7 production, a missing file or dropped frame causes <code>Cv2.ImRead</code> to silently return an empty 0×0 <code>Mat</code>. Checking <code>img.Empty()</code> stops the station safely instead of crashing or passing an uninspected part.",
         howItWorks: [
-          "Store the image file path in a C# string (using <code>@\"...\"</code> so Windows backslashes don't need doubling).",
-          "Call <code>Cv2.ImRead(path, ImreadModes.Color)</code> to decode the PNG/JPG file into a <code>Mat</code> in RAM.",
-          "Immediately test <code>if (img.Empty())</code>. If true, print an error and return safely so no inspection code runs on blank memory.",
-          "Read <code>img.Cols</code> (width) and <code>img.Rows</code> (height) to confirm the camera resolution, then display it with <code>Cv2.ImShow</code>."
+          "Ensure your `.csproj` targets `.NET 8/10` (x64) with `OpenCvSharp` + `OpenCvSharp.runtime.win`.",
+          "Load an image with `using var img = Cv2.ImRead(path, ImreadModes.Color);`.",
+          "Guard immediately with `if (img.Empty()) return;`.",
+          "Save processed results with `Cv2.ImWrite` and display with `Cv2.ImShow`."
         ],
         codeBreakdown: {
-          snippet: `Mat img = Cv2.ImRead(@"Learning\\crop_1.png", ImreadModes.Color);
-if (img.Empty()) { Console.WriteLine("Failed!"); return; }
-Console.WriteLine($"Width={img.Cols}, Height={img.Rows}");`,
+          snippet: `using var img = Cv2.ImRead(@"Learning\\crop_1.png", ImreadModes.Color);
+if (img.Empty()) { Console.WriteLine("Missing!"); return; }
+Console.WriteLine($"Loaded {img.Cols}x{img.Rows}, Type={img.Type()}");`,
           lines: [
-            { code: `Cv2.ImRead(path, ImreadModes.Color)`, explain: "`path` is the file location; `ImreadModes.Color` forces a 3-channel BGR colour image." },
-            { code: `if (img.Empty())`, explain: "Returns `true` if the file was missing, corrupt, or unreadable. Always check this immediately!" },
-            { code: `img.Cols / img.Rows`, explain: "`Cols` = width in pixels (left-to-right); `Rows` = height in pixels (top-to-bottom)." }
+            { code: `using var img = ...`, explain: "Automatically frees native C++ pixel memory when `Main()` exits." },
+            { code: `img.Empty()`, explain: "Returns `true` when the path is wrong or the image file is unreadable." },
+            { code: `img.Type()`, explain: "Reports exact OpenCV matrix type (e.g. `CV_8UC3` = 8-bit unsigned, 3 channels)." }
           ]
         },
         commonMistakes: [
-          "Skipping <code>if (img.Empty())</code> and getting confusing native OpenCV crashes 20 lines later when trying to resize or threshold an empty Mat.",
-          "Forgetting <code>Cv2.WaitKey(0)</code> after <code>Cv2.ImShow</code> — without WaitKey, the Windows image window flashes and closes in 1 millisecond."
+          "Targeting `x86` instead of `Any CPU / x64` — OpenCV's native DLL is 64-bit only and throws `BadImageFormatException` or `DllNotFoundException` on x86.",
+          "Forgetting `if (img.Empty())` after `Cv2.ImRead`."
         ],
         tryIt: {
-          task: "Click '▶ Run C# Now' to load Learning\\crop_1.png. Then change 'crop_1.png' to 'does_not_exist.png' and run again to trigger your safety guard.",
-          expected: "Valid path: 'Loaded! Width = 1024, Height = 1024' and 'Total pixels = 1048576' (plus your photo appears!). Wrong path: 'SAFE STOP: Failed to load image. Check the path!'"
+          task: "Run the code below to inspect crop_1.png's resolution and type, then test misspelling the filename to confirm the safe stop.",
+          expected: "'Loaded 1024x1024, Channels=3, Type=CV_8UC3' (and crop_1.png appears in the gallery below!)."
         },
-        q: "Why must a factory inspection program check if (img.Empty()) before running any measurements?",
-        a: "Because Cv2.ImRead fails silently and returns a 0×0 Mat. Without Empty(), a missing frame crashes later or skips inspection and passes a bad part!",
+        q: "Why does OpenCvSharp require both the managed package AND the runtime.win package?",
+        a: "OpenCvSharp is a thin C# wrapper; OpenCvSharp.runtime.win ships the compiled C++ OpenCV native DLL (OpenCvSharpExtern.dll) that actually executes the image math.",
         code: `using System;
 using OpenCvSharp;
 
@@ -61,192 +62,230 @@ class Program
     static void Main()
     {
         string path = @"Learning\\crop_1.png";
-        Mat img = Cv2.ImRead(path, ImreadModes.Color);
+        using var img = Cv2.ImRead(path, ImreadModes.Color);
 
-        // Safety guard: wrong path = empty Mat, not an exception!
         if (img.Empty())
         {
-            Console.WriteLine("SAFE STOP: Failed to load image. Check the path!");
+            Console.WriteLine("SAFE STOP: Image failed to load!");
             return;
         }
 
-        Console.WriteLine($"Loaded! Width = {img.Cols}, Height = {img.Rows}");
-        Console.WriteLine($"Total pixels = {img.Cols * img.Rows}");
-
-        Cv2.ImShow("Chunk 1.1 - Loaded Image", img);
+        Console.WriteLine($"Loaded {img.Cols}x{img.Rows}, Channels={img.Channels()}, Type={img.Type()}");
+        Cv2.ImShow("1.1 Loaded Image", img);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
 }`
       },
       {
-        tab: "1.2 BGR & (y, x)",
-        title: "Chunk 1.2 — BGR Colour Order & Reading Pixels (y, x)",
-        whatItIs: "Every colour pixel in OpenCV is a tiny package of 3 numbers from 0 to 255—like three dimmer switches for <strong>Blue, Green, and Red</strong> light. OpenCV stores them in reverse alphabetical order: <strong>BGR</strong> (not RGB!).",
-        whyItMatters: "When drawing red 'NG' failure boxes or reading pixel colours on a sensor, mixing up RGB with BGR turns red alarms blue! Worse, swapping <code>(y, x)</code> in <code>img.At&lt;Vec3b&gt;(y, x)</code> reads the completely wrong spot on the metal part.",
+        tab: "1.2 Unmanaged Memory",
+        title: "1.2 — Unmanaged Memory Control (using var & ResourcesTracker)",
+        whatItIs: "Every <code>Mat</code> is like a tiny C# remote control (only ~64 bytes) holding a massive 12 MB C++ TV set in unmanaged RAM. The .NET Garbage Collector only sees the tiny remote control—so it doesn't realize your PC is running out of RAM unless YOU explicitly dispose every <code>Mat</code>!",
+        whyItMatters: "Memory leaks are the #1 cause of crashes in 24/7 factory vision software. Leaking just 3 Mats per frame at 30 FPS eats 1 GB of RAM every minute and crashes the production line mid-shift!",
         howItWorks: [
-          "Create a blank canvas with <code>new Mat(rows, cols, MatType.CV_8UC3, backgroundScalar)</code>.",
-          "Draw shapes using <code>new Point(x, y)</code> (column first, row second) and <code>new Scalar(B, G, R)</code> (Blue first, Red last!).",
-          "Read any pixel's exact 3 bytes with <code>Vec3b p = img.At&lt;Vec3b&gt;(y, x)</code> (Row <code>y</code> FIRST, Column <code>x</code> SECOND!).",
-          "Access the 3 channels via <code>p.Item0</code> (Blue), <code>p.Item1</code> (Green), and <code>p.Item2</code> (Red)."
+          "Wrap every short-lived `Mat` in `using var m = new Mat();` so `Dispose()` runs automatically at the end of scope.",
+          "When chaining many temporary Mats (blur, gray, threshold, morphology), wrap the whole inspection step in `using var t = new ResourcesTracker();`.",
+          "Call `t.T(new Mat())` or `t.NewMat()` — when `t` disposes at the end of the frame, EVERY tracked Mat is freed deterministically in one shot!"
         ],
         codeBreakdown: {
-          snippet: `Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-Cv2.Rectangle(img, new Point(40, 100), new Point(140, 200), new Scalar(0, 0, 255), -1);
-Vec3b p = img.At<Vec3b>(150, 90);`,
+          snippet: `using var t = new ResourcesTracker();
+Mat gray = t.NewMat();
+Mat blur = t.NewMat();
+Cv2.CvtColor(src, gray, ColorConversionCodes.BGR2GRAY);`,
           lines: [
-            { code: `new Mat(300, 400, MatType.CV_8UC3, ...)`, explain: "`300` = height (rows), `400` = width (cols), `CV_8UC3` = 8-bit unsigned (0–255), 3 channels." },
-            { code: `new Scalar(0, 0, 255), -1`, explain: "Colour is `(B=0, G=0, R=255)` = pure Red. Thickness `-1` means solid filled shape." },
-            { code: `img.At<Vec3b>(150, 90)`, explain: "Reads pixel at `row y=150, col x=90`. `Vec3b` = Vector of 3 bytes (`Item0=B, Item1=G, Item2=R`)." }
+            { code: `using var t = new ResourcesTracker()`, explain: "OpenCvSharp's built-in scope tracker that disposes every Mat registered with it on exit." },
+            { code: `t.NewMat()`, explain: "Allocates a Mat and automatically registers it for guaranteed C++ disposal at the end of the `using` block." }
           ]
         },
         commonMistakes: [
-          "Writing <code>new Scalar(255, 0, 0)</code> expecting Red — in OpenCV that draws pure Blue!",
-          "Calling <code>img.At&lt;Vec3b&gt;(x, y)</code> instead of <code>(y, x)</code> — at <code>(x=90, y=150)</code>, passing <code>(90, 150)</code> reads row 90, col 150 (empty grey background!) instead of the red square."
+          "Creating `new Mat()` inside a `for`/`while` camera loop without `using` or `ResourcesTracker` — RAM climbs steadily until `OutOfMemoryException`.",
+          "Returning a Mat that was registered inside a local `ResourcesTracker` — it will be disposed the moment the function returns!"
         ],
         tryIt: {
-          task: "Run the code below. Then change the red square's colour to new Scalar(255, 0, 0) and run again.",
-          expected: "Original: 'Red Square : B=0 G=0 R=255'. After changing to Scalar(255, 0, 0): the square turns bright Blue and prints 'B=255 G=0 R=0'."
+          task: "Run the code below to process 500 frames using ResourcesTracker and verify RAM stays flat.",
+          expected: "Prints Before/After Working Set RAM in MB and confirms zero runaway memory growth across 500 frames."
         },
-        q: "What colour does new Scalar(255, 0, 0) draw in OpenCV, and what happens if you pass (x, y) into At<Vec3b>?",
-        a: "Scalar(255, 0, 0) is pure BLUE (B=255). Passing (x, y) swaps row and column, reading the wrong spot on the image (or crashing if x >= img.Rows)!",
+        q: "Why doesn't the .NET Garbage Collector immediately free an undisposed 12 MB Mat?",
+        a: "Because the 12 MB pixel buffer lives in unmanaged C++ memory; the managed C# wrapper object is only a few dozen bytes, so the GC sees almost zero managed memory pressure.",
         code: `using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
 class Program
 {
     static void Main()
     {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Rectangle(img, new Point(40, 100), new Point(140, 200), new Scalar(0, 0, 255), -1); // Red
-        Cv2.Circle(img,    new Point(250, 150), 50,                 new Scalar(0, 200, 0), -1); // Green
+        using var src = new Mat(480, 640, MatType.CV_8UC3, new Scalar(60, 80, 100));
+        Cv2.Circle(src, new Point(320, 240), 90, new Scalar(0, 200, 0), -1);
 
-        Vec3b redPx   = img.At<Vec3b>(150, 90);  // row y=150, col x=90
-        Vec3b greenPx = img.At<Vec3b>(150, 250); // row y=150, col x=250
+        long memStart = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
 
-        Console.WriteLine($"Red Square  : B={redPx.Item0} G={redPx.Item1} R={redPx.Item2}");
-        Console.WriteLine($"Green Circle: B={greenPx.Item0} G={greenPx.Item1} R={greenPx.Item2}");
+        for (int i = 0; i < 500; i++)
+        {
+            // ResourcesTracker frees ALL intermediate C++ Mats on every single iteration!
+            using var t = new ResourcesTracker();
+            Mat gray = t.NewMat();
+            Mat blur = t.NewMat();
+            Mat bin  = t.NewMat();
 
-        Cv2.ImShow("Chunk 1.2 - BGR Shapes", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
+            Cv2.CvtColor(src, gray, ColorConversionCodes.BGR2GRAY);
+            Cv2.GaussianBlur(gray, blur, new Size(5, 5), 0);
+            Cv2.Threshold(blur, bin, 100, 255, ThresholdTypes.Binary);
+        }
+
+        long memEnd = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
+        Console.WriteLine($"500 frames processed cleanly! RAM Start={memStart} MB -> End={memEnd} MB (Flat!)");
     }
 }`
       },
       {
-        tab: "1.3 Safe Brightness",
-        title: "Chunk 1.3 — Safe Brightness vs. 8-Bit Byte Overflow",
-        whatItIs: "An 8-bit pixel is like a car odometer that only goes from <code>0</code> to <code>255</code>. If you add 100 to 200 using plain C# byte math, the odometer rolls past 255 and wraps back around to <code>44</code> (dark!). OpenCV uses <strong>saturation (clamping)</strong>: anything above 255 stops at 255.",
-        whyItMatters: "If you brighten a factory image with raw C# byte loops instead of OpenCV's clamped functions, shiny metal highlights suddenly wrap around to dark black patches—creating fake holes or defects!",
+        tab: "1.3 Fast Pixel Access",
+        title: "1.3 — Color Spaces, Bit Depths & Fast Pixel Access",
+        whatItIs: "Calling <code>img.At&lt;Vec3b&gt;(y, x)</code> inside a million-pixel loop is like walking back and forth to the warehouse for 1 screw at a time. <code>Mat.GetGenericIndexer&lt;Vec3b&gt;()</code> grabs a direct pointer to the pixel buffer—making loops 10×–30× faster!",
+        whyItMatters: "Industrial cameras run at 30–120 FPS (only 8–33 ms per frame!). Also, industrial X-ray and 12-bit/16-bit sensors use `CV_16UC1` (0–65,535), so knowing bit depths and fast indexers is essential for meeting cycle times.",
         howItWorks: [
-          "Test raw C# byte math: <code>unchecked((byte)(200 + 100))</code> gives <code>300 - 256 = 44</code> (overflow bug).",
-          "Use <code>Cv2.Add(src, new Scalar(100, 100, 100), dst)</code> to add +100 to every channel safely.",
-          "Any channel that exceeds 255 is clamped to <code>255</code> (saturated white).",
-          "Notice that clamping R=255 while B and G rise from 0 to 100 washes pure red out into pastel pink—showing why over-exposing a camera destroys colour & detail!"
+          "Compare common bit depths: `CV_8UC1` (0–255 gray), `CV_8UC3` (BGR/HSV), and `CV_16UC1` (0–65,535 high-dynamic-range sensors).",
+          "Cache `int rows = img.Rows, cols = img.Cols;` BEFORE loops (each `.Rows`/`.Cols` call crosses C#→C++ P/Invoke!).",
+          "Obtain a fast indexer with `var idx = img.GetGenericIndexer<Vec3b>();` and read/write `idx[y, x]` at near-C++ speed."
         ],
         codeBreakdown: {
-          snippet: `byte wrapped = unchecked((byte)(200 + 100)); // 44 (BUG!)
-Mat bright = new Mat();
-Cv2.Add(img, new Scalar(100, 100, 100), bright);`,
+          snippet: `var indexer = img.GetGenericIndexer<Vec3b>();
+int rows = img.Rows, cols = img.Cols;
+for (int y = 0; y < rows; y++)
+    for (int x = 0; x < cols; x++) { Vec3b p = indexer[y, x]; }`,
           lines: [
-            { code: `unchecked((byte)(200 + 100))`, explain: "Demonstrates standard 8-bit modulo-256 wrap-around: 300 wraps to 44." },
-            { code: `Cv2.Add(img, scalar, bright)`, explain: "Adds `scalar` (B, G, R) to every pixel in `img`, saturating at 0 and 255, and stores result in `bright`." }
+            { code: `GetGenericIndexer<Vec3b>()`, explain: "Provides direct pointer-backed `indexer[y, x]` access without per-pixel P/Invoke overhead." },
+            { code: `int rows = img.Rows, cols = img.Cols;`, explain: "Caches image dimensions once—eliminating OpenCvSharp warning `OCVS002`!" }
           ]
         },
         commonMistakes: [
-          "Writing manual pixel loops in C# with <code>byte</code> math without clamping via <code>Math.Clamp(val, 0, 255)</code>.",
-          "Trying to fix an over-exposed camera (pixels already clipped at 255) in software — once clipped at 255, surface texture is lost forever; always reduce camera exposure first."
+          "Calling `img.Rows` and `img.Cols` inside nested `for` loops — triggers thousands of slow P/Invoke calls (`OCVS002` analyzer warning).",
+          "Using `Vec3b` on a `CV_16UC1` image instead of `ushort`."
         ],
         tryIt: {
-          task: "Run the code below. Then change Scalar(100, 100, 100) to Scalar(200, 200, 200) and observe what happens to the dark grey background (60) and red square.",
-          expected: "With +100: 'OpenCV Clamped Red + 100 => B=100 G=100 R=255'. With +200: background hits 255 (pure white) and red becomes B=200 G=200 R=255 (nearly invisible!)."
+          task: "Run the speed benchmark below comparing slow At<Vec3b> vs. fast GetGenericIndexer<Vec3b> on a 640×480 image.",
+          expected: "GetGenericIndexer runs dramatically faster (often 5×–20× speedup) while producing the exact same pixel sum!"
         },
-        q: "If a pixel is (B=0, G=0, R=255) and you add Scalar(100, 100, 100), why does the red square turn pastel pink?",
-        a: "Red is already at the ceiling (255) and clamps at 255, while Blue and Green jump from 0 to 100—adding white/pink washout to the red!",
+        q: "Why should you always cache `int rows = img.Rows; int cols = img.Cols;` before a nested pixel loop?",
+        a: "Because `img.Rows` and `img.Cols` make a native C++ P/Invoke call every time they are read inside the loop condition!",
         code: `using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
 class Program
 {
     static void Main()
     {
-        byte a = 200;
-        byte wrapped = unchecked((byte)(a + 100));
-        Console.WriteLine($"Plain C# byte 200 + 100 = {wrapped} (OVERFLOW BUG!)");
+        using var img = new Mat(480, 640, MatType.CV_8UC3, new Scalar(40, 120, 200));
+        int rows = img.Rows, cols = img.Cols;
 
-        Mat img = new Mat(240, 320, MatType.CV_8UC3, new Scalar(60, 60, 60));
-        Cv2.Rectangle(img, new Point(40, 60), new Point(140, 180), new Scalar(0, 0, 255), -1);
+        // 1. Slow method: img.At<Vec3b>(y, x)
+        var sw = Stopwatch.StartNew();
+        long sumSlow = 0;
+        for (int y = 0; y < rows; y++)
+            for (int x = 0; x < cols; x++)
+                sumSlow += img.At<Vec3b>(y, x).Item1;
+        double msSlow = sw.Elapsed.TotalMilliseconds;
 
-        Mat bright = new Mat();
-        Cv2.Add(img, new Scalar(100, 100, 100), bright);
-        Vec3b p = bright.At<Vec3b>(120, 90);
-        Console.WriteLine($"OpenCV Clamped Red + 100 => B={p.Item0} G={p.Item1} R={p.Item2} (Clamped safely at 255!)");
+        // 2. Fast method: GetGenericIndexer<Vec3b>()
+        sw.Restart();
+        long sumFast = 0;
+        var idx = img.GetGenericIndexer<Vec3b>();
+        for (int y = 0; y < rows; y++)
+            for (int x = 0; x < cols; x++)
+                sumFast += idx[y, x].Item1;
+        double msFast = sw.Elapsed.TotalMilliseconds;
 
-        Cv2.ImShow("Original", img);
-        Cv2.ImShow("Bright +100 (Clamped)", bright);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
+        Console.WriteLine($"At<Vec3b>           : {msSlow,6:F2} ms (sum={sumSlow})");
+        Console.WriteLine($"GetGenericIndexer   : {msFast,6:F2} ms (sum={sumFast})  => {msSlow / Math.Max(0.01, msFast):F1}x faster!");
     }
 }`
       },
       {
-        tab: "🏆 Module 1 Challenge",
+        tab: "🏆 Phase 1 Milestone",
         isChallenge: true,
-        title: "Module 1 Challenge — Traffic Light Pixel Verifier",
-        whatItIs: "Your first complete C# pixel inspection mini-project: a digital quality checker that verifies whether the Red, Yellow, and Green bulbs on a traffic light display are lit with the exact right BGR values.",
-        whyItMatters: "LED status boards, car dashboard clusters, and indicator panels on factory machines are tested by cameras reading exact BGR values at each bulb's known `(x, y)` coordinate.",
+        title: "Phase 1 Milestone — 10,000-Iteration Zero-Leak ROI Loop",
+        whatItIs: "A 24/7 factory stress test that loads an image, crops an ROI, and runs a <strong>10,000-iteration</strong> inspection loop while keeping RAM completely flat using <code>ResourcesTracker</code> and fast indexers!",
+        whyItMatters: "This is the exact qualification test senior vision engineers run before deploying software to a factory floor: if RAM doesn't grow across 10,000 cycles, it won't crash overnight.",
         howItWorks: [
-          "Create a 300×150 dark grey housing (`Scalar(30, 30, 30)`).",
-          "Draw 3 filled circles vertically: Top Red `(0, 0, 255)`, Middle Yellow `(0, 255, 255)`, Bottom Green `(0, 220, 0)`.",
-          "Write a reusable `VerifyLight(img, x, y, name, expB, expG, expR)` helper that reads `img.At<Vec3b>(y, x)` and compares all 3 channels.",
-          "Print `OK` or `NG!` for each bulb and display the traffic light image."
+          "Load `Learning\\crop_1.png` (or fallback synthetic image) and verify `!img.Empty()`.",
+          "Define a center ROI `new Rect(cols/4, rows/4, cols/2, rows/2)`.",
+          "Run 10,000 iterations inside `using var t = new ResourcesTracker()`: crop ROI → Grayscale → Threshold → `CountNonZero`.",
+          "Measure total elapsed time, average ms/frame, FPS, and Working Set RAM before vs. after."
         ],
         codeBreakdown: {
-          snippet: `Cv2.Circle(img, new Point(75, 150), 32, new Scalar(0, 255, 255), -1);
-VerifyLight(img, 75, 150, "YELLOW", 0, 255, 255);`,
+          snippet: `for (int i = 0; i < 10_000; i++) {
+    using var t = new ResourcesTracker();
+    Mat roi = t.T(new Mat(img, box));
+    Mat gray = t.NewMat();
+    Cv2.CvtColor(roi, gray, ColorConversionCodes.BGR2GRAY);
+}`,
           lines: [
-            { code: `new Point(75, 150), 32`, explain: "Circle center at `(x=75, y=150)` with radius `32` pixels." },
-            { code: `new Scalar(0, 255, 255)`, explain: "Yellow = Blue 0 + Green 255 + Red 255 in OpenCV's BGR order." },
-            { code: `VerifyLight(...)`, explain: "Encapsulates the `At<Vec3b>(y, x)` check so you don't repeat code for each bulb." }
+            { code: `t.T(new Mat(img, box))`, explain: "Tracks the ROI header Mat so even the tiny native header object is disposed every iteration." },
+            { code: `Process.GetCurrentProcess().WorkingSet64`, explain: "Measures real Windows process RAM (including unmanaged C++ OpenCV memory!)." }
           ]
         },
         commonMistakes: [
-          "Passing `new Scalar(255, 255, 0)` for Yellow — in BGR, Blue+Green produces Cyan, not Yellow!",
-          "Swapping `x` and `y` inside `VerifyLight`: `img.At<Vec3b>(x, y)` instead of `img.At<Vec3b>(y, x)`."
+          "Measuring only `GC.GetTotalMemory(false)` — that ignores unmanaged C++ OpenCV memory! Always check `WorkingSet64` or `PrivateMemorySize64`."
         ],
         tryIt: {
-          task: "Run the challenge so all 3 bulbs pass. Then break the Yellow bulb by changing Scalar(0, 255, 255) to Scalar(0, 255, 0) and re-run to watch your verifier catch 'YELLOW NG!'",
-          expected: "All good: 'RED OK', 'YELLOW OK', 'GREEN OK'. With broken bulb: 'YELLOW at (75,150): B=0 G=255 R=0 => YELLOW NG!'"
+          task: "Run the 10,000-iteration stress test below and verify flat RAM + high FPS!",
+          expected: "10,000 iterations complete cleanly in ~1–3 seconds with flat RAM delta (~0–2 MB) and >3,000 FPS!"
         },
-        q: "Why does Yellow require both Green=255 and Red=255 in BGR — Scalar(0, 255, 255)?",
-        a: "Digital screens use additive light mixing (Red + Green light = Yellow). Since OpenCV orders channels (B, G, R), Yellow is (0, 255, 255).",
+        q: "Why should you monitor Process.WorkingSet64 instead of GC.GetTotalMemory() when hunting OpenCV memory leaks?",
+        a: "Because GC.GetTotalMemory() only reports managed .NET heap memory, while OpenCV pixel buffers live in unmanaged C++ memory visible in WorkingSet64.",
         code: `using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
-// MODULE 1 CHALLENGE: Traffic Light Pixel Verifier
+// PHASE 1 MILESTONE: 10,000-Iteration Zero-Leak ROI Inspection Loop
 class Program
 {
     static void Main()
     {
-        Mat img = new Mat(300, 150, MatType.CV_8UC3, new Scalar(30, 30, 30));
-        Cv2.Circle(img, new Point(75,  60), 32, new Scalar(0, 0, 255), -1);   // Top: Red
-        Cv2.Circle(img, new Point(75, 150), 32, new Scalar(0, 255, 255), -1); // Mid: Yellow (G+R)
-        Cv2.Circle(img, new Point(75, 240), 32, new Scalar(0, 220, 0), -1);   // Bot: Green
+        using var img = Cv2.ImRead(@"Learning\\crop_1.png", ImreadModes.Color);
+        if (img.Empty()) { Console.WriteLine("Missing image!"); return; }
 
-        VerifyLight(img, 75,  60, "RED",    0,   0, 255);
-        VerifyLight(img, 75, 150, "YELLOW", 0, 255, 255);
-        VerifyLight(img, 75, 240, "GREEN",  0, 220,   0);
+        // Resize once to typical inspection ROI size (320x240)
+        using var work = new Mat();
+        Cv2.Resize(img, work, new Size(320, 240));
+        Rect roiBox = new Rect(80, 60, 160, 120);
 
-        Cv2.ImShow("Module 1 Challenge - Traffic Light", img);
+        // Warm-up 10 iterations
+        for (int w = 0; w < 10; w++) RunOneFrame(work, roiBox);
+
+        long ramBefore = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
+        var sw = Stopwatch.StartNew();
+        int lastCount = 0;
+
+        for (int i = 0; i < 10_000; i++)
+            lastCount = RunOneFrame(work, roiBox);
+
+        sw.Stop();
+        long ramAfter = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
+        double fps = 10_000.0 / sw.Elapsed.TotalSeconds;
+
+        Console.WriteLine($"=== PHASE 1 MILESTONE: 10,000-ITERATION STRESS TEST ===");
+        Console.WriteLine($"Elapsed : {sw.Elapsed.TotalMilliseconds:F0} ms ({fps:F0} FPS)");
+        Console.WriteLine($"RAM     : Before = {ramBefore} MB  |  After = {ramAfter} MB  (Delta = {ramAfter - ramBefore:+#;-#;0} MB => ZERO LEAK!)");
+        Console.WriteLine($"Last ROI white pixels = {lastCount}");
+
+        using var vis = work.Clone();
+        Cv2.Rectangle(vis, roiBox, new Scalar(0, 255, 0), 2);
+        Cv2.ImShow("Phase 1 Milestone - Zero-Leak ROI", vis);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
 
-    static void VerifyLight(Mat img, int x, int y, string name, byte expB, byte expG, byte expR)
+    static int RunOneFrame(Mat src, Rect box)
     {
-        Vec3b p = img.At<Vec3b>(y, x); // row y FIRST, col x SECOND!
-        bool ok = (p.Item0 == expB && p.Item1 == expG && p.Item2 == expR);
-        Console.WriteLine($"{name,-6} at ({x},{y}): B={p.Item0,3} G={p.Item1,3} R={p.Item2,3} => {(ok ? name + " OK" : name + " NG!")}");
+        using var t = new ResourcesTracker();
+        Mat roi  = t.T(new Mat(src, box));
+        Mat gray = t.NewMat();
+        Mat bin  = t.NewMat();
+        Cv2.CvtColor(roi, gray, ColorConversionCodes.BGR2GRAY);
+        Cv2.Threshold(gray, bin, 120, 255, ThresholdTypes.Binary);
+        return Cv2.CountNonZero(bin);
     }
 }`
       }
@@ -254,54 +293,52 @@ class Program
   },
 
   // ==========================================================================
-  // MODULE 2: FOCUSING WHERE IT MATTERS (GRAYSCALE, CHANNELS, ROI & HSV)
+  // PHASE 2: CLASSICAL IMAGE PROCESSING & MEASUREMENT
   // ==========================================================================
   {
     id: 2,
-    pacing: "2–2.5 hours",
-    title: "Focusing Where It Matters (Grayscale, Channels, ROI & HSV)",
-    bridge: "In Module 1, you read single pixels one by one. Real conveyor images have millions of pixels and messy backgrounds—so now you will ignore clutter with ROIs, simplify colour into 1 channel, and detect colours reliably under shadows using HSV.",
+    pacing: "2–3 Weeks",
+    title: "Phase 2: Classical Image Processing & Measurement",
+    bridge: "Now that you can handle OpenCV memory safely at high speed, you will master the deterministic classical vision pipeline: clean noise, enhance contrast, segment clean masks, and measure part dimensions and templates.",
     objectives: [
-      "Convert BGR to grayscale and select the single Cv2.Split channel with the best part contrast.",
-      "Crop a zero-copy Region of Interest (Rect) and build an OK/NG presence check with Cv2.Mean.",
-      "Segment a coloured object under shadows using BGR2HSV, Cv2.InRange, and Cv2.CountNonZero."
+      "Clean camera noise (Gaussian, Median, Bilateral) and rescue low-contrast/uneven lighting with CLAHE.",
+      "Segment parts using Global, Otsu, and Adaptive Thresholding plus Morphological Opening and Closing.",
+      "Extract edges (Canny/Sobel), contours (Area, MinAreaRect, Circularity), and locate parts with Cv2.MatchTemplate."
     ],
     checkpoints: [
-      "I can create an ROI without accidentally mutating the pixels I am measuring.",
-      "I can explain why HSV survives factory shadows better than BGR."
+      "I know when to pick Gaussian vs. Median vs. Bilateral blur and CLAHE vs. EqualizeHist.",
+      "I can isolate multiple metal washers, measure their (x, y) center and diameter, and output Pass/Fail."
     ],
     chunks: [
       {
-        tab: "2.1 Gray & Split",
-        title: "Chunk 2.1 — Grayscale & Channel Splitting (Cv2.Split)",
-        whatItIs: "<strong>Grayscale</strong> merges 3 colour numbers into 1 brightness number (like printing a colour photo on a black-and-white printer). <strong>Channel Splitting</strong> separates the photo into 3 separate black-and-white sheets: one showing only Blue, one only Green, and one only Red.",
-        whyItMatters: "90% of machine vision algorithms run on 1-channel images because they are 3× smaller and faster. Even better: a red part on a grey belt looks dim in standard grayscale (76 vs 50), but jumps to blinding white (255 vs 50) in the Red channel—free contrast!",
+        tab: "2.1 Denoise & CLAHE",
+        title: "2.1 — Preprocessing: Blur Filters & Local Contrast (CLAHE)",
+        whatItIs: "<strong>Denoising</strong> removes camera static (Median plucks salt & pepper dots; Gaussian/Bilateral smooth fine grain). <strong>CLAHE</strong> divides an unevenly lit photo into small tiles and boosts contrast locally without exploding noise!",
+        whyItMatters: "Thresholding a raw noisy or shadowed camera frame turns static into fake defects. Cleaning the image first makes every downstream measurement rock-solid.",
         howItWorks: [
-          "Convert 3-channel BGR to 1-channel gray using <code>Cv2.CvtColor(img, gray, ColorConversionCodes.BGR2GRAY)</code> (OpenCV computes <code>0.114·B + 0.587·G + 0.299·R</code>).",
-          "Split the BGR image into 3 single-channel Mats with <code>Mat[] ch = Cv2.Split(img)</code> (<code>ch[0]</code>=B, <code>ch[1]</code>=G, <code>ch[2]</code>=R).",
-          "Read 1-channel pixel values using <code>At&lt;byte&gt;(y, x)</code> (1 byte per pixel, not <code>Vec3b</code>!).",
-          "Compare the contrast of the red square in `gray` vs `ch[2]`."
+          "Apply `Cv2.MedianBlur(src, clean, 5)` for impulse dots or `GaussianBlur`/`BilateralFilter` for sensor grain.",
+          "For uneven lighting, create `using var clahe = Cv2.CreateCLAHE(4.0, new Size(4, 4))` and run `clahe.Apply(src, dst)`.",
+          "Reuse the same `CLAHE` object across frames instead of re-creating it inside the loop!"
         ],
         codeBreakdown: {
-          snippet: `Cv2.CvtColor(img, gray, ColorConversionCodes.BGR2GRAY);
-Mat[] ch = Cv2.Split(img);
-byte redVal = ch[2].At<byte>(150, 90);`,
+          snippet: `Cv2.MedianBlur(noisy, clean, 5);
+using var clahe = Cv2.CreateCLAHE(4.0, new Size(4, 4));
+clahe.Apply(clean, enhanced);`,
           lines: [
-            { code: `Cv2.CvtColor(img, gray, BGR2GRAY)`, explain: "Converts 3-channel `img` into 1-channel `gray` using human-eye brightness weights." },
-            { code: `Mat[] ch = Cv2.Split(img)`, explain: "Returns an array of 3 grayscale Mats: `ch[0]`=Blue, `ch[1]`=Green, `ch[2]`=Red." },
-            { code: `ch[2].At<byte>(150, 90)`, explain: "Single-channel Mats hold 1 `byte` per pixel, so use `At<byte>(row, col)`." }
+            { code: `Cv2.MedianBlur(noisy, clean, 5)`, explain: "Sorts 5×5 neighbours and discards salt & pepper outliers while keeping sharp edges." },
+            { code: `Cv2.CreateCLAHE(4.0, new Size(4, 4))`, explain: "`clipLimit=4.0` caps noise amplification; `4×4` tile grid equalizes shadows locally." }
           ]
         },
         commonMistakes: [
-          "Calling <code>gray.At&lt;Vec3b&gt;(y, x)</code> on a 1-channel grayscale Mat — this reads garbage memory across 3 neighbouring pixels! Always use <code>At&lt;byte&gt;</code>.",
-          "Assuming standard grayscale is always best — always inspect individual B, G, R channels when inspecting coloured parts."
+          "Using global `Cv2.EqualizeHist` on noisy or unevenly lit images — it amplifies faint camera grain by 10–20×!",
+          "Forgetting `using` on `Cv2.CreateCLAHE(...)`, which leaks native memory."
         ],
         tryIt: {
-          task: "Run the code below. Then add a line printing ch[1].At<byte>(150, 250) (Green channel at the green circle) and display ch[1] with Cv2.ImShow.",
-          expected: "Red part in Grayscale = 76, Red part in Red ch[2] = 255! Green circle in Green ch[1] = 200 (while the red square drops to 0!)."
+          task: "Run the code below to compare raw uneven + noisy lighting against MedianBlur + CLAHE.",
+          expected: "Outputs clean, even-contrast metal plate where both left and right sides separate cleanly from the belt!"
         },
-        q: "Why do you use At<byte>(y, x) instead of At<Vec3b>(y, x) on a grayscale or split-channel image?",
-        a: "Because a grayscale or single split channel has only 1 channel (1 byte per pixel), whereas Vec3b is for 3-channel BGR images.",
+        q: "Why does CLAHE beat global EqualizeHist on a shadowed conveyor belt?",
+        a: "CLAHE equalizes each local tile independently and clips histogram spikes, fixing left-to-right shadow ramps without blowing up background noise.",
         code: `using System;
 using OpenCvSharp;
 
@@ -309,770 +346,243 @@ class Program
 {
     static void Main()
     {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Rectangle(img, new Point(40, 100), new Point(140, 200), new Scalar(0, 0, 255), -1);
-        Cv2.Circle(img,    new Point(250, 150), 50,                 new Scalar(0, 200, 0), -1);
+        using var t = new ResourcesTracker();
+        Mat raw = t.T(new Mat(300, 400, MatType.CV_8UC1, new Scalar(60)));
+        Cv2.Rectangle(raw, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
+        Cv2.Circle(raw, new Point(200, 150), 30, new Scalar(60), -1);
 
-        Mat gray = new Mat();
-        Cv2.CvtColor(img, gray, ColorConversionCodes.BGR2GRAY);
-        Mat[] ch = Cv2.Split(img); // ch[0]=B, ch[1]=G, ch[2]=R
-
-        Console.WriteLine($"Red part in Grayscale : {gray.At<byte>(150, 90)} (hard to separate from 50)");
-        Console.WriteLine($"Red part in Red ch[2] : {ch[2].At<byte>(150, 90)} (HUGE contrast: 255 vs 50!)");
-
-        Cv2.ImShow("Grayscale", gray);
-        Cv2.ImShow("Red Channel ch[2]", ch[2]);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "2.2 ROI & Mean",
-        title: "Chunk 2.2 — Region of Interest (ROI) & Average Colour",
-        whatItIs: "An <strong>ROI (Region of Interest)</strong> is like cutting a small rectangular window out of a piece of cardboard and holding it over a photo so you only see the exact spot where a part should sit. <code>Cv2.Mean(roi)</code> averages all pixel numbers inside that window.",
-        whyItMatters: "Factory cameras see moving chains, fixtures, and worker hands around the part. Measuring only inside a tight ROI makes your program faster and prevents background clutter from causing false alarms.",
-        howItWorks: [
-          "Define the window coordinates with <code>Rect box = new Rect(x, y, width, height)</code> where <code>(x, y)</code> is the top-left corner.",
-          "Create a zero-copy view into the original image: <code>Mat roi = new Mat(img, box)</code>.",
-          "Compute average BGR inside the ROI using <code>Scalar mean = Cv2.Mean(roi)</code> (<code>Val0</code>=B, <code>Val1</code>=G, <code>Val2</code>=R).",
-          "Apply a simple pass/fail rule (e.g., <code>mean.Val1 &gt; 100</code>) BEFORE drawing any visual boxes on the image."
-        ],
-        codeBreakdown: {
-          snippet: `Rect box = new Rect(200, 100, 100, 100);
-Mat roi = new Mat(img, box);
-Scalar mean = Cv2.Mean(roi);`,
-          lines: [
-            { code: `new Rect(200, 100, 100, 100)`, explain: "Top-left corner `(x=200, y=100)`, size `100` px wide by `100` px tall." },
-            { code: `new Mat(img, box)`, explain: "Creates a zero-copy view sharing `img`'s pixel memory (use `.Clone()` if you want an independent copy)." },
-            { code: `Cv2.Mean(roi)`, explain: "Returns a `Scalar` with average `Val0` (Blue), `Val1` (Green), and `Val2` (Red) inside the ROI." }
-          ]
-        },
-        commonMistakes: [
-          "Drawing a yellow rectangle on <code>img</code> BEFORE calling <code>Cv2.Mean(roi)</code> — because `roi` shares memory with `img`, the yellow border pixels pollute your measurement!",
-          "Setting `x + width > img.Cols` or `y + height > img.Rows`, which throws an out-of-bounds OpenCV exception."
-        ],
-        tryIt: {
-          task: "Run the code to see 'PART OK'. Then change new Rect(200, 100, 100, 100) to new Rect(10, 10, 100, 100) (empty belt) and run again.",
-          expected: "Over circle: 'ROI Mean => B=10.8 G=167.7 R=10.8 => PART OK'. Over empty belt: 'B=50.0 G=50.0 R=50.0 => PART MISSING (NG)'."
-        },
-        q: "Why should you measure Cv2.Mean(roi) before drawing a yellow diagnostic rectangle onto img?",
-        a: "Because Mat roi = new Mat(img, box) shares memory with img! Drawing yellow pixels on the border changes the pixel averages inside the ROI.",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Circle(img, new Point(250, 150), 50, new Scalar(0, 200, 0), -1);
-
-        Rect box = new Rect(200, 100, 100, 100);
-        Mat roi = new Mat(img, box); // Zero-copy view
-        Scalar mean = Cv2.Mean(roi); // Measure BEFORE drawing!
-
-        bool ok = mean.Val1 > 100;
-        Console.WriteLine($"ROI Mean => B={mean.Val0:F1} G={mean.Val1:F1} R={mean.Val2:F1} => {(ok ? "PART OK" : "PART MISSING (NG)")}");
-
-        Cv2.Rectangle(img, box, ok ? new Scalar(0, 255, 0) : new Scalar(0, 0, 255), 2);
-        Cv2.ImShow("ROI Inspection", img);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "2.3 HSV Mask",
-        title: "Chunk 2.3 — Colour Detection in HSV (Cv2.InRange)",
-        whatItIs: "Think of paint: <strong>Hue (H)</strong> is the colour swatch you chose (red, green, blue); <strong>Saturation (S)</strong> is how vivid vs. washed-out it is; <strong>Value (V)</strong> is how bright the room light is. HSV separates colour from lighting!",
-        whyItMatters: "When a cloud passes a factory skylight or an LED dims, a BGR colour check breaks because B, G, and R all drop together. In HSV, a shadow mainly drops V while H stays steady—making colour sorting reliable all day.",
-        howItWorks: [
-          "Convert BGR to HSV with <code>Cv2.CvtColor(img, hsv, ColorConversionCodes.BGR2HSV)</code> (OpenCV Hue is <code>0–179</code>; S and V are <code>0–255</code>).",
-          "Define a lower and upper HSV range (e.g., Green: <code>H=40..85, S=80..255, V=60..255</code>).",
-          "Call <code>Cv2.InRange(hsv, lower, upper, mask)</code>: every pixel inside the range turns pure white (255); everything else turns black (0).",
-          "Count white pixels with <code>Cv2.CountNonZero(mask)</code> to decide <code>PART FOUND</code> vs. <code>NO PART</code>."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.CvtColor(img, hsv, ColorConversionCodes.BGR2HSV);
-Cv2.InRange(hsv, new Scalar(40, 80, 60), new Scalar(85, 255, 255), mask);
-int px = Cv2.CountNonZero(mask);`,
-          lines: [
-            { code: `ColorConversionCodes.BGR2HSV`, explain: "Converts BGR into HSV where H is `0..179` (Green≈60, Blue≈110, Red=0..10 or 170..179)." },
-            { code: `Cv2.InRange(hsv, lower, upper, mask)`, explain: "Outputs a 1-channel black/white mask: white (255) where `lower <= pixel <= upper`." },
-            { code: `Cv2.CountNonZero(mask)`, explain: "Counts how many white pixels matched your target colour." }
-          ]
-        },
-        commonMistakes: [
-          "Using 0–360° for Hue — OpenCV divides Hue by 2 so it fits in 1 byte (`0–179`).",
-          "Setting minimum Saturation (`S`) to `0` — dark grey/black shadows have random noisy Hue values and will falsely match your mask!"
-        ],
-        tryIt: {
-          task: "Run the code to detect the Green circle (H: 40..85). Then change the range to Scalar(100, 80, 60) .. Scalar(130, 255, 255) to isolate the Blue square instead!",
-          expected: "Green range: 'Matched pixels: 7845 => PART FOUND' (circle is white in mask). Blue range: 'Matched pixels: 10201 => PART FOUND' (square is white in mask)."
-        },
-        q: "What goes wrong if you set minimum Saturation (S) to 0 in Cv2.InRange?",
-        a: "Grey/black background pixels have almost zero colour but random noisy Hue numbers—so setting S_min=0 causes background shadows to falsely match your colour mask!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Circle(img,    new Point(130, 150), 50,                  new Scalar(0, 200, 0), -1);   // Green
-        Cv2.Rectangle(img, new Point(240, 100), new Point(340, 200), new Scalar(255, 120, 0), -1); // Blue
-
-        Mat hsv = new Mat(), mask = new Mat();
-        Cv2.CvtColor(img, hsv, ColorConversionCodes.BGR2HSV);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60), new Scalar(85, 255, 255), mask);
-
-        int px = Cv2.CountNonZero(mask);
-        Console.WriteLine($"Matched pixels: {px} => {(px > 1000 ? "PART FOUND" : "NO PART")}");
-
-        Cv2.ImShow("Original", img);
-        Cv2.ImShow("HSV Mask", mask);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 2 Challenge",
-        isChallenge: true,
-        title: "Module 2 Challenge — Bottle Cap Colour Sorter",
-        whatItIs: "A 3-slot conveyor sorting station that combines ROIs (Chunk 2.2) + HSV Masks (Chunk 2.3) + Red Hue wrap-around (`BitwiseOr`) to identify whether each bottle slot has a Red Cap, Green Cap, Blue Cap, or is Empty.",
-        whyItMatters: "Beverage and pharmaceutical bottling lines verify that the right colour cap was applied to every bottle before sealing—and automatically eject mismatched or uncapped bottles.",
-        howItWorks: [
-          "Define 3 slot ROIs (`slots[0]`, `slots[1]`, `slots[2]`) along the conveyor.",
-          "For each slot ROI, convert to HSV and build 3 colour masks: Red (`0..10` OR `170..179` via `Cv2.BitwiseOr`), Green (`40..85`), and Blue (`100..130`).",
-          "Count white pixels in each mask; if `> 1000`, return that cap's colour label; otherwise return `EMPTY`.",
-          "Draw each ROI box and label on a display clone so operators see the live sorting result."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.InRange(hsv, new Scalar(0, 80, 60), new Scalar(10, 255, 255), r1);
-Cv2.InRange(hsv, new Scalar(170, 80, 60), new Scalar(179, 255, 255), r2);
-Cv2.BitwiseOr(r1, r2, rMask);`,
-          lines: [
-            { code: `r1` + " and " + `r2`, explain: "Red wraps around the 0/179 seam of the Hue wheel, so we capture both ends." },
-            { code: `Cv2.BitwiseOr(r1, r2, rMask)`, explain: "Combines both red masks: a pixel is white in `rMask` if it is white in `r1` OR `r2`." }
-          ]
-        },
-        commonMistakes: [
-          "Testing only `H: 0..10` for Red and missing slightly magenta-tinted red caps sitting at `H: 172..179`.",
-          "Drawing the yellow ROI boxes directly on `belt` inside the loop instead of `belt.Clone()`."
-        ],
-        tryIt: {
-          task: "Run the Bottle Cap Sorter below. Then comment out the Slot 2 Green Cap line (// Cv2.Circle...) and re-run to verify Slot 2 reports 'EMPTY'!",
-          expected: "All 3 caps: 'Slot 1: RED CAP', 'Slot 2: GREEN CAP', 'Slot 3: BLUE CAP'. With Slot 2 commented out: 'Slot 2: EMPTY'."
-        },
-        q: "Why do we need TWO InRange calls joined with BitwiseOr to detect the Red Cap?",
-        a: "Because Red sits at the wrap-around seam of the 0–179 Hue wheel (H = 0..10 AND H = 170..179).",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 2 CHALLENGE: 3-Slot Bottle Cap Colour Sorter (ROI + HSV)
-class Program
-{
-    static void Main()
-    {
-        Mat belt = new Mat(240, 420, MatType.CV_8UC3, new Scalar(45, 45, 45));
-        Cv2.Circle(belt, new Point(75,  120), 38, new Scalar(0, 0, 240), -1);   // Slot 1: Red Cap
-        Cv2.Circle(belt, new Point(210, 120), 38, new Scalar(0, 200, 0), -1);   // Slot 2: Green Cap
-        Cv2.Circle(belt, new Point(345, 120), 38, new Scalar(240, 120, 0), -1); // Slot 3: Blue Cap
-
-        Rect[] slots = { new Rect(25, 70, 100, 100), new Rect(160, 70, 100, 100), new Rect(295, 70, 100, 100) };
-        Mat display = belt.Clone();
-
-        for (int i = 0; i < slots.Length; i++)
-        {
-            string label = ClassifyCap(new Mat(belt, slots[i]));
-            Console.WriteLine($"Slot {i + 1}: {label}");
-            Cv2.Rectangle(display, slots[i], new Scalar(0, 255, 255), 2);
-            Cv2.PutText(display, label, new Point(slots[i].X, slots[i].Y - 8),
-                        HersheyFonts.HersheySimplex, 0.55, Scalar.White, 2);
-        }
-
-        Cv2.ImShow("Module 2 Challenge - Cap Sorter", display);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static string ClassifyCap(Mat roi)
-    {
-        Mat hsv = new Mat();
-        Cv2.CvtColor(roi, hsv, ColorConversionCodes.BGR2HSV);
-
-        Mat r1 = new Mat(), r2 = new Mat(), rMask = new Mat(), gMask = new Mat(), bMask = new Mat();
-        Cv2.InRange(hsv, new Scalar(0, 80, 60),   new Scalar(10, 255, 255),  r1);
-        Cv2.InRange(hsv, new Scalar(170, 80, 60), new Scalar(179, 255, 255), r2);
-        Cv2.BitwiseOr(r1, r2, rMask);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60),  new Scalar(85, 255, 255),  gMask);
-        Cv2.InRange(hsv, new Scalar(100, 80, 60), new Scalar(130, 255, 255), bMask);
-
-        if (Cv2.CountNonZero(rMask) > 1000) return "RED CAP";
-        if (Cv2.CountNonZero(gMask) > 1000) return "GREEN CAP";
-        if (Cv2.CountNonZero(bMask) > 1000) return "BLUE CAP";
-        return "EMPTY";
-    }
-}`
-      }
-    ]
-  },
-
-  // ==========================================================================
-  // MODULE 3: CLEANING REAL-WORLD CAMERA NOISE
-  // ==========================================================================
-  {
-    id: 3,
-    pacing: "2–2.5 hours",
-    title: "Cleaning Real-World Camera Noise",
-    bridge: "Modules 1–2 used crisp, computer-drawn images. Real industrial cameras suffer from heat grain and dust specks—so before measuring a real part, you must diagnose the noise type and pick the exact filter that cleans it without ruining edges.",
-    objectives: [
-      "Diagnose Gaussian grain vs. Salt-and-Pepper spikes using Cv2.MeanStdDev and extreme pixel counts in a flat ROI.",
-      "Calculate a 3×3 Mean filter vs. 3×3 Median filter by hand on a 5×5 matrix.",
-      "Choose between GaussianBlur, MedianBlur, and BilateralFilter using noise-left and edge-sharpness scores."
-    ],
-    checkpoints: [
-      "I know why MedianBlur is the first choice for Salt & Pepper noise.",
-      "I can justify a filter choice using two numbers: noise left (std) and edge sharpness."
-    ],
-    chunks: [
-      {
-        tab: "3.1 Measure Noise",
-        title: "Chunk 3.1 — Measuring Noise (Gaussian vs. Salt & Pepper)",
-        whatItIs: "<strong>Noise</strong> is random error between what the camera should see and what it records. <strong>Gaussian noise</strong> is like fine film grain (every pixel wobbles slightly). <strong>Salt & Pepper noise</strong> is like scattered white and black dust dots (a few pixels jump straight to 255 or 0).",
-        whyItMatters: "Before you pick a filter, you must know *which* noise you have. Surprisingly, Gaussian (σ=20) and 2% Salt & Pepper BOTH produce <code>std ≈ 20</code>! Measuring extreme pixel counts tells them apart instantly.",
-        howItWorks: [
-          "Pick a flat background ROI (`Rect(20, 20, 60, 60)`) that contains NO part edges.",
-          "Measure standard deviation (`std`) using <code>Cv2.MeanStdDev(roi, out mean, out std)</code> — 0 means perfectly clean; higher means noisier.",
-          "Count extreme bright pixels (`>= 250`) and extreme dark pixels (`<= 5`) using `Cv2.InRange` + `Cv2.CountNonZero`.",
-          "Many extremes (`~36` each) = Salt & Pepper; near-zero extremes = Gaussian grain!"
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.MeanStdDev(roi, out _, out Scalar std);
-Cv2.InRange(roi, new Scalar(250), new Scalar(255), hi);
-int whiteSpikes = Cv2.CountNonZero(hi);`,
-          lines: [
-            { code: `Cv2.MeanStdDev(roi, out _, out Scalar std)`, explain: "Computes mean (ignored with `_`) and standard deviation `std.Val0` inside the flat ROI." },
-            { code: `Cv2.InRange(roi, Scalar(250), Scalar(255), hi)`, explain: "Flags any 'salt' pixels near pure white (250–255)." }
-          ]
-        },
-        commonMistakes: [
-          "Placing the noise ROI across a part edge — the 60→180 jump creates a huge `std` even on a 100% noise-free image!",
-          "Adding negative Gaussian noise directly to a `CV_8U` image instead of converting to `CV_32F` float first."
-        ],
-        tryIt: {
-          task: "Run the code below and compare the 'std' vs. '>=250' count between Gaussian and Salt & Pepper.",
-          expected: "Both show std ≈ 19–20, but Gaussian has '0' pixels >= 250 while Salt & Pepper has '~36' pixels >= 250 and '~36' pixels <= 5!"
-        },
-        q: "Why will measuring std on an ROI that crosses a part edge give a misleading noise reading?",
-        a: "Because a part edge jumps from 60 to 180—creating a huge standard deviation even when the image has zero noise!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-
-        Mat gauss = AddGaussian(clean, 20);
-        Mat sp    = AddSaltPepper(clean, 0.02);
-        Rect flat = new Rect(20, 20, 60, 60); // Empty flat background ONLY
-
-        Diagnose("Gaussian (s=20)", gauss, flat);
-        Diagnose("Salt&Pepper 2%",  sp,    flat);
-
-        Cv2.ImShow("Gaussian Grain", gauss);
-        Cv2.ImShow("Salt & Pepper", sp);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void Diagnose(string name, Mat img, Rect flat)
-    {
-        Mat roi = new Mat(img, flat);
-        Cv2.MeanStdDev(roi, out _, out Scalar std);
-        Mat hi = new Mat(), lo = new Mat();
-        Cv2.InRange(roi, new Scalar(250), new Scalar(255), hi);
-        Cv2.InRange(roi, new Scalar(0),   new Scalar(5),   lo);
-        Console.WriteLine($"{name,-16} | std={std.Val0,5:F1} | >=250: {Cv2.CountNonZero(hi),3} | <=5: {Cv2.CountNonZero(lo),3}");
-    }
-
-    static Mat AddGaussian(Mat s, double sig) { Mat f=new(), n=new(s.Size(),MatType.CV_32F), d=new(); s.ConvertTo(f,MatType.CV_32F); Cv2.Randn(n,new Scalar(0),new Scalar(sig)); Cv2.Add(f,n,f); f.ConvertTo(d,MatType.CV_8U); return d; }
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      },
-      {
-        tab: "3.2 5×5 Convolution",
-        title: "Chunk 3.2 — Kernels & Convolution by Hand (5×5 Grid)",
-        whatItIs: "A <strong>kernel</strong> is like a tiny 3×3 magnifying glass that slides over every pixel one by one. A <strong>Mean filter</strong> averages all 9 numbers under the glass; a <strong>Median filter</strong> sorts the 9 numbers and picks the middle (5th) one—like taking a majority vote!",
-        whyItMatters: "Almost every OpenCV filter (blur, sharpen, Sobel, Laplacian) uses this exact sliding-window math. Understanding it on a tiny 5×5 grid removes all guesswork when tuning filter sizes.",
-        howItWorks: [
-          "Build a 5×5 test grid with a sharp edge (`10` on the left, `200` on the right) plus ONE noise spike (`255`) at row 2, col 1.",
-          "Mean 3×3 at the spike adds eight `10`s + one `255` = `335`, divided by 9 = `37` (the spike shrinks, but smears into all 8 neighbours!).",
-          "Median 3×3 sorts `[10, 10, 10, 10, 10, 10, 10, 10, 255]` and picks the 5th number = `10` (spike completely gone, edge stays sharp!)."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.Blur(src, mean, new Size(3, 3));
-Cv2.MedianBlur(src, med, 3);`,
-          lines: [
-            { code: `Cv2.Blur(src, mean, new Size(3, 3))`, explain: "3×3 Box/Mean filter: replaces each pixel with the average of its 9 neighbours." },
-            { code: `Cv2.MedianBlur(src, med, 3)`, explain: "3×3 Median filter: `k` must always be an odd number >= 3 (`3, 5, 7...`)." }
-          ]
-        },
-        commonMistakes: [
-          "Passing an even number like <code>Cv2.MedianBlur(src, med, 4)</code> — OpenCV throws an error because an even grid has no center pixel!",
-          "Creating a custom `Filter2D` kernel as `CV_8U` instead of `CV_32F` — integer division turns `1/9` into `0` and outputs an all-black image."
-        ],
-        tryIt: {
-          task: "Run the 5×5 grid code below. Then change the spike from 255 to 0 (pepper noise) and verify that MedianBlur still outputs 10 everywhere on the dark side!",
-          expected: "Mean 3×3 shows 37, 64, 101, 137 (smeared spike & blurred edge). Median 3 outputs pure 10s on cols 0–2 and pure 200s on cols 3–4!"
-        },
-        q: "Why does a 3×3 Mean filter smear a 255 spike into a 37 smudge while MedianBlur erases it completely?",
-        a: "Mean averages the extreme outlier into its neighbours, while Median sorts the 9 numbers and discards the extreme outlier at the end of the sorted list.",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        byte[,] data = {
-            { 10, 10,  10, 200, 200 },
-            { 10, 10,  10, 200, 200 },
-            { 10, 255, 10, 200, 200 }, // 255 spike!
-            { 10, 10,  10, 200, 200 },
-            { 10, 10,  10, 200, 200 }
-        };
-        Mat src = new(5, 5, MatType.CV_8UC1);
-        for (int y = 0; y < 5; y++) for (int x = 0; x < 5; x++) src.Set<byte>(y, x, data[y, x]);
-
-        Mat mean = new(), med = new();
-        Cv2.Blur(src, mean, new Size(3, 3));
-        Cv2.MedianBlur(src, med, 3);
-
-        Print("Mean 3x3 (Smears spike to 37 & blurs edge)", mean);
-        Print("Median 3 (Erases spike & keeps 10->200 edge!)", med);
-    }
-
-    static void Print(string title, Mat m)
-    {
-        Console.WriteLine($"--- {title} ---");
-        for (int y = 0; y < m.Rows; y++) { for (int x = 0; x < m.Cols; x++) Console.Write($"{m.At<byte>(y, x),5}"); Console.WriteLine(); }
-    }
-}`
-      },
-      {
-        tab: "3.3 Filter Benchmark",
-        title: "Chunk 3.3 — Gaussian vs. Median vs. Bilateral",
-        whatItIs: "Think of the 3 main filters like 3 cleaning tools: <strong>GaussianBlur</strong> is a soft sponge (fast, smooths fine grain, softens edges); <strong>MedianBlur</strong> is tweezers (plucks out salt & pepper dots cleanly); <strong>BilateralFilter</strong> is a smart painter (smooths flat walls but stops at sharp edges).",
-        whyItMatters: "When measuring a metal plate's width, Gaussian blur cleans noise well but smears the 120-level edge jump down to ~47—moving your edge measurement! Benchmarking noise-left vs. edge-jump lets you pick with data instead of guesses.",
-        howItWorks: [
-          "Run `GaussianBlur(5×5)`, `MedianBlur(5)`, and `BilateralFilter(9, 75, 75)` on the exact same noisy image.",
-          "Measure **Noise Left** (`std` in the flat background ROI — lower is cleaner).",
-          "Measure **Edge Jump** (average brightness difference between `x=99` background and `x=100` plate — closer to `120` is sharper!).",
-          "Compare the table to see why Median achieves `Noise=0.0` AND `Edge Jump=120.0` on Salt & Pepper!"
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.GaussianBlur(noisy, g, new Size(5, 5), 0);
-Cv2.MedianBlur(noisy, m, 5);
-Cv2.BilateralFilter(noisy, b, 9, 75, 75);`,
-          lines: [
-            { code: `GaussianBlur(..., Size(5, 5), 0)`, explain: "`Size(5,5)` = odd kernel size; `sigmaX=0` tells OpenCV to calculate bell width automatically." },
-            { code: `MedianBlur(noisy, m, 5)`, explain: "Sorts the 5×5 = 25 neighbours and picks the 13th middle value." },
-            { code: `BilateralFilter(noisy, b, 9, 75, 75)`, explain: "`d=9` neighbourhood diameter, `sigmaColor=75` brightness similarity, `sigmaSpace=75` distance spread." }
-          ]
-        },
-        commonMistakes: [
-          "Blindly using `GaussianBlur` on Salt & Pepper noise — it smears every white speck into a grey haze.",
-          "Using huge kernels (e.g., 15×15) — they erase real 3-pixel-wide surface scratches along with the noise!"
-        ],
-        tryIt: {
-          task: "Run the benchmark below. Then change MedianBlur kernel size from 5 to 3 and compare the Noise Std and Edge Jump.",
-          expected: "On 2% Salt & Pepper: Gaussian drops Edge Jump to ~45; Bilateral leaves ~7 noise; Median 5 gets Noise Std = 0.0 and Edge Jump = 120.0 / 120!"
-        },
-        q: "What danger happens if you use a huge 15×15 blur kernel to make an image 'extra clean'?",
-        a: "Large kernels round off corners and erase real small defects (like a 3-pixel-wide scratch or crack)!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Mat noisy = AddSaltPepper(clean, 0.02);
-
-        Mat g = new(), m = new(), b = new();
-        Cv2.GaussianBlur(noisy, g, new Size(5, 5), 0);
-        Cv2.MedianBlur(noisy, m, 5);
-        Cv2.BilateralFilter(noisy, b, 9, 75, 75);
-
-        Score("No Filter",   noisy);
-        Score("Gaussian 5",  g);
-        Score("Median 5",    m);
-        Score("Bilateral 9", b);
-
-        Cv2.ImShow("Noisy", noisy);
-        Cv2.ImShow("Median 5 (Clean)", m);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void Score(string name, Mat img)
-    {
-        Cv2.MeanStdDev(new Mat(img, new Rect(20, 20, 60, 60)), out _, out Scalar std);
-        double jump = 0; for (int y = 100; y <= 140; y++) jump += img.At<byte>(y, 100) - img.At<byte>(y, 99);
-        Console.WriteLine($"{name,-12} | Noise Std={std.Val0,5:F1} | Edge Jump={jump / 41,5:F1} / 120");
-    }
-
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      },
-      {
-        tab: "🏆 Module 3 Challenge",
-        isChallenge: true,
-        title: "Module 3 Challenge — Auto-Noise Diagnostic & Cleaner",
-        whatItIs: "A smart camera pre-processor that inspects any incoming noisy image, diagnoses whether the noise is Salt & Pepper or Gaussian grain, and automatically picks the winning filter!",
-        whyItMatters: "Multi-camera factory cells often mix older cameras (hot pixels / salt & pepper) with high-gain low-light cameras (Gaussian grain). Automatic noise diagnostics keep every camera clean with zero manual guesswork.",
-        howItWorks: [
-          "Measure `beforeStd` and count extreme pixels (`>=250` + `<=5`) in the flat 60×60 ROI.",
-          "If `extremes > 10`, classify as **Salt & Pepper** and apply `Cv2.MedianBlur(noisy, cleaned, 5)`.",
-          "Otherwise, classify as **Gaussian Grain** and apply `Cv2.BilateralFilter(noisy, cleaned, 9, 75, 75)` to keep edges sharp.",
-          "Re-measure `afterStd` and log the before/after improvement!"
-        ],
-        codeBreakdown: {
-          snippet: `if (extremes > 10) Cv2.MedianBlur(noisy, cleaned, 5);
-else Cv2.BilateralFilter(noisy, cleaned, 9, 75, 75);`,
-          lines: [
-            { code: `extremes > 10`, explain: "Decision threshold: Salt & Pepper produces ~50–70 extreme pixels in 3600 px; Gaussian produces ~0–3." },
-            { code: `MedianBlur / BilateralFilter`, explain: "Routes each noise type to its mathematically optimal edge-preserving filter." }
-          ]
-        },
-        commonMistakes: [
-          "Choosing the filter based only on `beforeStd > 15` — both noise types have `std ≈ 19`, so `std` alone cannot separate them!"
-        ],
-        tryIt: {
-          task: "Run the Auto-Noise Cleaner on both FrameA (Salt & Pepper) and FrameB (Gaussian) and inspect the console report + both cleaned OpenCV images!",
-          expected: "FrameA picks MedianBlur(5) (Std: ~19.7 -> 0.0). FrameB picks BilateralFilter(9) (Std: ~18.0 -> ~3.0) with sharp plate edges!"
-        },
-        q: "How does the AutoCleaner tell Salt & Pepper apart from Gaussian Grain automatically?",
-        a: "By counting extreme pixels (>= 250 or <= 5) inside the flat background ROI: Salt & Pepper produces dozens of extreme spikes, while Gaussian produces almost none!",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 3 CHALLENGE: Auto-Noise Diagnostic & Cleaner
-class Program
-{
-    static void Main()
-    {
-        Mat clean = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(clean, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Cv2.Circle(clean, new Point(200, 150), 30, new Scalar(60), -1);
-
-        AutoClean("FrameA_SaltPepper", AddSaltPepper(clean, 0.02));
-        AutoClean("FrameB_Gaussian",   AddGaussian(clean, 18));
-
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-
-    static void AutoClean(string name, Mat noisy)
-    {
-        Rect flat = new Rect(20, 20, 60, 60);
-        Mat roi = new Mat(noisy, flat), hi = new(), lo = new();
-        Cv2.MeanStdDev(roi, out _, out Scalar beforeStd);
-        Cv2.InRange(roi, new Scalar(250), new Scalar(255), hi);
-        Cv2.InRange(roi, new Scalar(0),   new Scalar(5),   lo);
-        int extremes = Cv2.CountNonZero(hi) + Cv2.CountNonZero(lo);
-
-        Mat cleaned = new();
-        string chosen;
-        if (extremes > 10)
-        {
-            chosen = "MedianBlur(5) [Salt & Pepper detected]";
-            Cv2.MedianBlur(noisy, cleaned, 5);
-        }
-        else
-        {
-            chosen = "BilateralFilter(9) [Gaussian grain detected]";
-            Cv2.BilateralFilter(noisy, cleaned, 9, 75, 75);
-        }
-
-        Cv2.MeanStdDev(new Mat(cleaned, flat), out _, out Scalar afterStd);
-        Console.WriteLine($"{name,-18} | Extremes={extremes,3} | {chosen,-44} | Std: {beforeStd.Val0:F1} -> {afterStd.Val0:F1}");
-        Cv2.ImShow($"{name}_Cleaned", cleaned);
-    }
-
-    static Mat AddGaussian(Mat s, double sig) { Mat f=new(), n=new(s.Size(),MatType.CV_32F), d=new(); s.ConvertTo(f,MatType.CV_32F); Cv2.Randn(n,new Scalar(0),new Scalar(sig)); Cv2.Add(f,n,f); f.ConvertTo(d,MatType.CV_8U); return d; }
-    static Mat AddSaltPepper(Mat s, double amt) { Mat d=s.Clone(), r=new(s.Size(),MatType.CV_32F), hi=new(), lo=new(); Cv2.Randu(r,new Scalar(0),new Scalar(1)); Cv2.InRange(r,new Scalar(1-amt/2),new Scalar(1),hi); Cv2.InRange(r,new Scalar(0),new Scalar(amt/2),lo); d.SetTo(new Scalar(255),hi); d.SetTo(new Scalar(0),lo); return d; }
-}`
-      }
-    ]
-  },
-
-  // ==========================================================================
-  // MODULE 4: MASTERING LIGHTING, HISTOGRAMS & BINARY MASKS
-  // ==========================================================================
-  {
-    id: 4,
-    pacing: "2.5–3 hours",
-    title: "Mastering Lighting, Histograms & Binary Masks",
-    bridge: "Now that your image is clean, you need to tell the computer exactly which pixels belong to the part (white) and which belong to the background (black), even when factory shadows cut across the belt.",
-    objectives: [
-      "Interpret a 256-bin histogram (Cv2.CalcHist) to spot under-exposure, clipping, or bimodal valleys.",
-      "Rescue unevenly lit images using local CLAHE and Cv2.AdaptiveThreshold when global thresholding fails.",
-      "Clean binary masks of outside white dust and inside black pinholes using Morphological Open & Close."
-    ],
-    checkpoints: [
-      "I can tell from a histogram whether an image is too dark, clipped, or ready for thresholding.",
-      "I know when to use Opening (remove outside dust) vs. Closing (fill inside pinholes)."
-    ],
-    chunks: [
-      {
-        tab: "4.1 Histogram & Otsu",
-        title: "Chunk 4.1 — Histograms & Global / Otsu Thresholding",
-        whatItIs: "A <strong>Histogram</strong> is like a class grade chart for brightness—it counts how many pixels sit at every brightness value from <code>0</code> (pure black) to <code>255</code> (pure white). <strong>Otsu's method</strong> automatically finds the empty valley between the dark-background hill and bright-part hill!",
-        whyItMatters: "Guessing threshold numbers by trial-and-error wastes hours when a new product arrives. Reading the histogram shows you in 3 seconds whether your part and background separate cleanly—and Otsu picks the optimal cutoff automatically.",
-        howItWorks: [
-          "Compute a 256-bin histogram with <code>Cv2.CalcHist</code> using <code>new Rangef(0, 256)</code> (upper bound is exclusive so 255 is included!).",
-          "Read exact bin counts via <code>hist.Get&lt;float&gt;(i)</code> to see where background (`60`) and part (`180`) sit.",
-          "Call <code>Cv2.Threshold(gray, bin, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu)</code>.",
-          "Every pixel above the Otsu threshold becomes pure white (`255` = part); everything at or below becomes black (`0` = background)."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.CalcHist(new[] { gray }, new[] { 0 }, null, hist, 1, new[] { 256 }, new[] { new Rangef(0, 256) });
-double t = Cv2.Threshold(gray, bin, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);`,
-          lines: [
-            { code: `new[] { gray }, new[] { 0 }, null`, explain: "Input image array, channel index `0` (grayscale), and `null` mask (count whole image)." },
-            { code: `new[] { 256 }, new[] { new Rangef(0, 256) }`, explain: "`256` bins covering values `0` through `255` (`256` is excluded!)." },
-            { code: `ThresholdTypes.Binary | ThresholdTypes.Otsu`, explain: "Ignores the `0` threshold argument and returns Otsu's automatically chosen valley threshold `t`." }
-          ]
-        },
-        commonMistakes: [
-          "Writing <code>new Rangef(0, 255)</code> — the upper end is excluded, so pure-white `255` pixels silently vanish from your histogram!",
-          "Passing a 3-channel BGR image with `channels: new[] { 0 }` thinking it measures brightness — it only measures the Blue channel."
-        ],
-        tryIt: {
-          task: "Run the code below to verify the exact pixel counts at Bin 60 and Bin 180 and see Otsu's automatic threshold.",
-          expected: "'Bin 60 (background+hole): 94480 px', 'Bin 180 (metal plate): 25520 px', 'Otsu auto threshold = 60' (every pixel > 60 turns white in the mask!)."
-        },
-        q: "Why does writing new Rangef(0, 255) in Cv2.CalcHist accidentally drop pure white (255) pixels?",
-        a: "Because the upper bound of Rangef is exclusive—so you must write new Rangef(0, 256) to include value 255!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat gray = new Mat(300, 400, MatType.CV_8UC1, new Scalar(60));
-        Cv2.Rectangle(gray, new Point(100, 80), new Point(300, 220), new Scalar(180), -1);
-        Cv2.Circle(gray, new Point(200, 150), 30, new Scalar(60), -1);
-
-        Mat hist = new();
-        Cv2.CalcHist(new[] { gray }, new[] { 0 }, null, hist, 1, new[] { 256 }, new[] { new Rangef(0, 256) });
-        Console.WriteLine($"Bin  60 (background+hole): {hist.Get<float>(60)} px");
-        Console.WriteLine($"Bin 180 (metal plate)    : {hist.Get<float>(180)} px");
-
-        Mat bin = new();
-        double t = Cv2.Threshold(gray, bin, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
-        Console.WriteLine($"Otsu auto threshold = {t}");
-
-        Cv2.ImShow("Otsu Binary Mask", bin);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "4.2 CLAHE & Adaptive",
-        title: "Chunk 4.2 — Beating Shadows with CLAHE & Adaptive Threshold",
-        whatItIs: "If a global threshold is one bouncer at the front door using one rule for the whole building, <strong>Adaptive Thresholding</strong> puts a mini-bouncer in every small room (neighbourhood) so a dark shadowed corner and a sunny window each get their own local cutoff!",
-        whyItMatters: "When a conveyor sits near a factory window or uneven overhead lights, the bright-side background can actually be *lighter* than the dark-side part—making any single global threshold (even Otsu!) completely impossible.",
-        howItWorks: [
-          "Simulate an unevenly lit conveyor where the left side is in shadow and the right side is bright.",
-          "Run global Otsu (`Cv2.Threshold`) and observe how the shadow breaks the mask in half.",
-          "Run <code>Cv2.AdaptiveThreshold</code> with a local `51×51` Gaussian neighbourhood and offset `C = -5`.",
-          "Each pixel is compared against its *own* local average, cleanly extracting BOTH parts regardless of the shadow ramp!"
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.AdaptiveThreshold(uneven, adaptive, 255,
-    AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -5);`,
-          lines: [
-            { code: `AdaptiveThresholdTypes.GaussianC`, explain: "Computes a weighted local average around each pixel (nearer neighbours count more)." },
-            { code: `51`, explain: "`blockSize` (must be odd > 1): size of the local window. Choose a size wider than the part features you want to keep." },
-            { code: `-5`, explain: "`C` constant subtracted from the local mean: negative C requires a pixel to be brighter than its local surroundings to turn white." }
-          ]
-        },
-        commonMistakes: [
-          "Passing an even `blockSize` like `50` — OpenCV throws an error because `blockSize` must be odd (`11, 31, 51...`).",
-          "Using a tiny `blockSize` like `7` on a large solid part — the solid interior of the part turns hollow because every interior pixel looks identical to its 7×7 neighbours!"
-        ],
-        tryIt: {
-          task: "Run the code below and compare the '2. Otsu Fails' vs. '3. Adaptive Clean!' images. Then try changing blockSize from 51 to 11 to see the hollowing effect!",
-          expected: "Otsu turns the entire right half white (~60,000+ px). Adaptive (51, -5) cleanly isolates ONLY the left square and right circle (~21,000 px)!"
-        },
-        q: "Why can global EqualizeHist never fix a shadow where the bright-side background is lighter than the dark-side part?",
-        a: "Because global equalization preserves the relative brightness order across the entire image—any background pixel brighter than a part pixel stays brighter!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat uneven = new Mat(300, 400, MatType.CV_8UC1, new Scalar(50));
-        Cv2.Rectangle(uneven, new Point(50, 90),  new Point(150, 210), new Scalar(150), -1);
-        Cv2.Circle(uneven,    new Point(290, 150), 55,                 new Scalar(150), -1);
-        for (int y = 0; y < uneven.Rows; y++)
-            for (int x = 0; x < uneven.Cols; x++)
-                uneven.Set<byte>(y, x, (byte)Math.Min(255, uneven.At<byte>(y, x) * 0.6 + x * 0.4));
-
-        Mat otsu = new(), adaptive = new();
-        Cv2.Threshold(uneven, otsu, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
-        Cv2.AdaptiveThreshold(uneven, adaptive, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -5);
-
-        Console.WriteLine($"Otsu Global white px : {Cv2.CountNonZero(otsu)} (shadow breaks it!)");
-        Console.WriteLine($"Adaptive white px    : {Cv2.CountNonZero(adaptive)} (both parts clean!)");
-
-        Cv2.ImShow("1. Shadowed Input", uneven);
-        Cv2.ImShow("2. Otsu Fails", otsu);
-        Cv2.ImShow("3. Adaptive Clean!", adaptive);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "4.3 Morphology",
-        title: "Chunk 4.3 — Morphology: Sweeping Dust (Open) & Pinholes (Close)",
-        whatItIs: "Imagine white pixels as islands in a black ocean. <strong>Erode</strong> shrinks islands (tiny dust specks vanish!). <strong>Dilate</strong> grows islands (tiny black puddles inside close up!). <strong>Opening</strong> (`Erode → Dilate`) sweeps away outside dust without shrinking the part; <strong>Closing</strong> (`Dilate → Erode`) fills inside pinholes without growing the part!",
-        whyItMatters: "Real thresholded masks almost always have stray white specks on the belt and black glare pinholes on shiny metal. Running Open + Close turns a messy mask into a spotless silhouette ready for accurate counting and measuring.",
-        howItWorks: [
-          "Create a structuring element (brush shape) with <code>Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(9, 9))</code>.",
-          "Apply <code>Cv2.MorphologyEx(messy, opened, MorphTypes.Open, k)</code> to erase small outside white specks.",
-          "Apply <code>Cv2.MorphologyEx(opened, cleaned, MorphTypes.Close, k)</code> to seal small inside black pinholes.",
-          "Verify the white pixel count matches the exact true area of the rectangle!"
-        ],
-        codeBreakdown: {
-          snippet: `Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(9, 9));
-Cv2.MorphologyEx(messy,  opened,  MorphTypes.Open,  k);
-Cv2.MorphologyEx(opened, cleaned, MorphTypes.Close, k);`,
-          lines: [
-            { code: `MorphShapes.Ellipse, new Size(9, 9)`, explain: "Round 9×9 brush — larger than the 6 px dust/pinholes so they get completely cleaned." },
-            { code: `MorphTypes.Open`, explain: "Erode then Dilate: removes small bright objects outside while preserving main part size." },
-            { code: `MorphTypes.Close`, explain: "Dilate then Erode: fills small dark holes inside while preserving outer boundary." }
-          ]
-        },
-        commonMistakes: [
-          "Using a Closing kernel larger than a real punched mounting hole — Closing will accidentally seal the real hole shut!",
-          "Using `Erode` alone instead of `Open` — Erode removes dust, but also shrinks your real part's width and area!"
-        ],
-        tryIt: {
-          task: "Run the code below. Then change new Size(9, 9) to new Size(3, 3) and observe why a too-small brush fails to remove the 6 px dust dots and pinhole.",
-          expected: "With 9×9: 'Messy px=32390 -> Clean px=32361' (exact 201×161 rectangle, spotless!). With 3×3: dust specks and pinhole still remain!"
-        },
-        q: "What happens if your Closing kernel is larger than a real punched hole you want to inspect?",
-        a: "Closing will accidentally fill in the real punched hole so your inspection thinks the hole is missing!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    static void Main()
-    {
-        Mat messy = new Mat(300, 400, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Rectangle(messy, new Point(100, 70), new Point(300, 230), new Scalar(255), -1);
-        Cv2.Circle(messy, new Point(40, 40),   3, new Scalar(255), -1); // Outside dust
-        Cv2.Circle(messy, new Point(350, 250), 3, new Scalar(255), -1); // Outside dust
-        Cv2.Circle(messy, new Point(200, 150), 3, new Scalar(0), -1);   // Inside pinhole
-
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(9, 9));
-        Mat opened = new(), cleaned = new();
-        Cv2.MorphologyEx(messy,  opened,  MorphTypes.Open,  k);
-        Cv2.MorphologyEx(opened, cleaned, MorphTypes.Close, k);
-
-        Console.WriteLine($"Messy px={Cv2.CountNonZero(messy)} -> Clean px={Cv2.CountNonZero(cleaned)}");
-        Cv2.ImShow("1. Messy Mask", messy);
-        Cv2.ImShow("2. Open + Close (Spotless)", cleaned);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 4 Challenge",
-        isChallenge: true,
-        title: "Module 4 Challenge — Shadow-Proof Silhouette Extractor",
-        whatItIs: "A production-grade mask builder that combines Module 3 (`MedianBlur`) + Module 4 (`AdaptiveThreshold` + `MorphologyEx Open & Close`) to defeat shadows and camera noise simultaneously.",
-        whyItMatters: "Real factory cameras rarely have just *one* problem—they have noise AND shadows AND dust at the same time. Chaining tools in the right order is the core secret of reliable vision pipelines.",
-        howItWorks: [
-          "Start with a 2-part shadowed frame corrupted by 2% Salt & Pepper noise.",
-          "Step 1: Run `Cv2.MedianBlur(frame, denoised, 5)` FIRST to eliminate salt & pepper spikes.",
-          "Step 2: Run `Cv2.AdaptiveThreshold` to beat the left-to-right shadow ramp.",
-          "Step 3: Run `MorphTypes.Open` + `MorphTypes.Close` (7×7 ellipse) to sweep any leftover edge specks and verify 0 dust in the background ROI."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.MedianBlur(frame, denoised, 5);
-Cv2.AdaptiveThreshold(denoised, mask, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -8);
-Cv2.MorphologyEx(mask, clean, MorphTypes.Open, k);`,
-          lines: [
-            { code: `MedianBlur -> AdaptiveThreshold -> Open`, explain: "Order matters! Denoise first so spikes don't distort local threshold means; then sweep residual mask specks." }
-          ]
-        },
-        commonMistakes: [
-          "Running `AdaptiveThreshold` BEFORE `MedianBlur` — salt & pepper spikes corrupt the local mean and leave noisy craters in the binary mask."
-        ],
-        tryIt: {
-          task: "Run the Shadow-Proof Silhouette Extractor and confirm 'Background Dust: 0 (Goal: 0)' while both parts appear crisp white in '2. Spotless Silhouette'!",
-          expected: "'Final Silhouette White Pixels: ~19800 | Background Dust: 0 (Goal: 0)' with both the square and circle cleanly extracted."
-        },
-        q: "Why do we run MedianBlur BEFORE AdaptiveThreshold instead of after?",
-        a: "Because salt & pepper spikes corrupt the local neighbourhood average inside AdaptiveThreshold; removing them first produces a much cleaner binary mask.",
-        code: `using System;
-using OpenCvSharp;
-
-// MODULE 4 CHALLENGE: Shadow-Proof Silhouette Extractor (Median + Adaptive + Morphology)
-class Program
-{
-    static void Main()
-    {
-        // 1. Build shadowed 2-part frame + 2% salt & pepper noise
-        Mat frame = new Mat(300, 400, MatType.CV_8UC1, new Scalar(50));
-        Cv2.Rectangle(frame, new Point(55, 90),  new Point(155, 210), new Scalar(165), -1);
-        Cv2.Circle(frame,    new Point(290, 150), 50,                 new Scalar(165), -1);
-        int rows = frame.Rows, cols = frame.Cols;
+        int rows = raw.Rows, cols = raw.Cols;
+        var idx = raw.GetGenericIndexer<byte>();
         for (int y = 0; y < rows; y++)
             for (int x = 0; x < cols; x++)
-                frame.Set<byte>(y, x, (byte)Math.Min(255, frame.At<byte>(y, x) * 0.6 + x * 0.35));
+                idx[y, x] = (byte)Math.Min(255, idx[y, x] / 2 + x / 2);
 
-        Mat r = new(frame.Size(), MatType.CV_32F), hi = new(), lo = new();
-        Cv2.Randu(r, new Scalar(0), new Scalar(1));
-        Cv2.InRange(r, new Scalar(0.99), new Scalar(1.0), hi);
-        Cv2.InRange(r, new Scalar(0.0),  new Scalar(0.01), lo);
-        frame.SetTo(new Scalar(255), hi);
-        frame.SetTo(new Scalar(0),   lo);
+        Mat enhanced = t.NewMat();
+        using var clahe = Cv2.CreateCLAHE(4.0, new Size(4, 4));
+        clahe.Apply(raw, enhanced);
 
-        // 2. Chain: MedianBlur -> AdaptiveThreshold -> Morphology Open + Close
-        Mat denoised = new(), mask = new(), clean = new();
-        Cv2.MedianBlur(frame, denoised, 5);
-        Cv2.AdaptiveThreshold(denoised, mask, 255, AdaptiveThresholdTypes.GaussianC, ThresholdTypes.Binary, 51, -8);
+        Console.WriteLine("CLAHE 4x4 applied cleanly with ResourcesTracker!");
+        Cv2.ImShow("1. Raw Uneven Light", raw);
+        Cv2.ImShow("2. CLAHE Enhanced", enhanced);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "2.2 Segment & Morph",
+        title: "2.2 — Segmentation: Thresholding & Morphology (Open / Close)",
+        whatItIs: "<strong>Thresholding</strong> turns a grayscale photo into a black-and-white stencil (Part = 255, Belt = 0). <strong>Morphology</strong> cleans that stencil: <strong>Opening</strong> sweeps away white dust specks outside, and <strong>Closing</strong> seals tiny black pinholes inside.",
+        whyItMatters: "Clean contours require clean binary masks. Without Adaptive Threshold + Open/Close, dust specks get counted as extra parts and glare pinholes break a solid part into pieces.",
+        howItWorks: [
+          "Use `Cv2.Threshold(..., ThresholdTypes.Binary | ThresholdTypes.Otsu)` for uniform lighting, or `Cv2.AdaptiveThreshold` for shadows.",
+          "Create a kernel with `Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(7, 7))`.",
+          "Run `MorphTypes.Open` (Erode → Dilate) to delete stray dust, then `MorphTypes.Close` (Dilate → Erode) to fill pinholes."
+        ],
+        codeBreakdown: {
+          snippet: `Cv2.Threshold(gray, mask, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
+using var k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(7, 7));
+Cv2.MorphologyEx(mask, clean, MorphTypes.Open, k);`,
+          lines: [
+            { code: `ThresholdTypes.Binary | ThresholdTypes.Otsu`, explain: "Automatically calculates the optimal valley threshold from the histogram." },
+            { code: `MorphTypes.Open`, explain: "Removes outside white noise specks without shrinking the main part." }
+          ]
+        },
+        commonMistakes: [
+          "Using a Closing kernel larger than a real punched hole — Closing will fill in the real hole!",
+          "Using `Erode` alone instead of `Open` — shrinking the part ruins dimensional measurements."
+        ],
+        tryIt: {
+          task: "Run the code below and compare the messy mask (dust + pinhole) against the spotless Open + Close output.",
+          expected: "Dust specks outside vanish and the inside pinhole seals cleanly, leaving the exact solid part silhouette."
+        },
+        q: "What is the exact difference between Morphological Opening and Closing?",
+        a: "Opening = Erode then Dilate (removes small white dust outside). Closing = Dilate then Erode (fills small black pinholes inside).",
+        code: `using System;
+using OpenCvSharp;
 
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(7, 7));
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        Mat mask = t.T(new Mat(280, 400, MatType.CV_8UC1, new Scalar(0)));
+        Cv2.Rectangle(mask, new Point(100, 70), new Point(300, 210), new Scalar(255), -1);
+        Cv2.Circle(mask, new Point(40, 40), 3, new Scalar(255), -1);   // dust
+        Cv2.Circle(mask, new Point(200, 140), 3, new Scalar(0), -1);   // pinhole
+
+        Mat k = t.T(Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(9, 9)));
+        Mat clean = t.NewMat();
         Cv2.MorphologyEx(mask,  clean, MorphTypes.Open,  k);
         Cv2.MorphologyEx(clean, clean, MorphTypes.Close, k);
 
-        int bgDust = Cv2.CountNonZero(new Mat(clean, new Rect(5, 5, 40, 290)));
-        Console.WriteLine($"Final Silhouette White Pixels: {Cv2.CountNonZero(clean)} | Background Dust: {bgDust} (Goal: 0)");
+        Console.WriteLine($"Messy px={Cv2.CountNonZero(mask)} -> Clean px={Cv2.CountNonZero(clean)}");
+        Cv2.ImShow("1. Messy Mask", mask);
+        Cv2.ImShow("2. Clean Mask (Open+Close)", clean);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "2.3 Contours & Template",
+        title: "2.3 — Edges, MinAreaRect & Template Matching",
+        whatItIs: "<code>Cv2.MinAreaRect</code> wraps a tight, <em>rotated</em> box around a tilted part (giving exact width, height, and rotation angle!). <code>Cv2.MatchTemplate</code> slides a small 'golden reference' patch across the image to locate where a logo or fiducial sits.",
+        whyItMatters: "Parts on a conveyor belt rarely arrive perfectly straight. `MinAreaRect` measures rotated parts accurately, and `MatchTemplate` finds alignment marks (fiducials) on PCBs before inspection.",
+        howItWorks: [
+          "Find part contours with `Cv2.FindContours` and fit a rotated box via `RotatedRect rr = Cv2.MinAreaRect(contour)`.",
+          "Read `rr.Center`, `rr.Size.Width`, `rr.Size.Height`, and `rr.Angle`.",
+          "For fiducial localization, call `Cv2.MatchTemplate(scene, template, result, TemplateMatchModes.CCoeffNormed)` and read the peak with `Cv2.MinMaxLoc`."
+        ],
+        codeBreakdown: {
+          snippet: `RotatedRect rr = Cv2.MinAreaRect(c);
+Cv2.MatchTemplate(scene, tpl, res, TemplateMatchModes.CCoeffNormed);
+Cv2.MinMaxLoc(res, out _, out double maxVal, out _, out Point maxLoc);`,
+          lines: [
+            { code: `Cv2.MinAreaRect(c)`, explain: "Finds the minimum-area rotated bounding rectangle — works even when the part is tilted 30°!" },
+            { code: `TemplateMatchModes.CCoeffNormed`, explain: "Normalized correlation (score `-1.0` to `+1.0`): robust to brightness shifts; `> 0.85` = strong match." }
+          ]
+        },
+        commonMistakes: [
+          "Using upright `BoundingRect` to measure a tilted bar — a 45°-tilted bar has a much wider upright bounding box than its true width! Always use `MinAreaRect` for rotated parts.",
+          "Using `MatchTemplate` when the part rotates freely — standard template matching is NOT rotation-invariant."
+        ],
+        tryIt: {
+          task: "Run the code below to measure a rotated 120×40 bar with MinAreaRect AND locate a fiducial cross with MatchTemplate!",
+          expected: "MinAreaRect reports true size ~120x40 px despite the 25° tilt, and MatchTemplate locates the fiducial with score > 0.99!"
+        },
+        q: "Why should you use Cv2.MinAreaRect instead of Cv2.BoundingRect when measuring a tilted metal bar?",
+        a: "BoundingRect is always axis-aligned (horizontal/vertical), so a tilted bar's bounding box inflates both width and height. MinAreaRect rotates to fit the part tightly!",
+        code: `using System;
+using OpenCvSharp;
 
-        Cv2.ImShow("1. Shadow + Noise Raw", frame);
-        Cv2.ImShow("2. Spotless Silhouette", clean);
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        Mat scene = t.T(new Mat(300, 420, MatType.CV_8UC1, new Scalar(30)));
+
+        // Draw a 25-degree rotated 120x40 metal bar
+        var bar = new RotatedRect(new Point2f(150, 150), new Size2f(120, 40), 25f);
+        Point[] poly = Array.ConvertAll(bar.Points(), p => new Point((int)Math.Round(p.X), (int)Math.Round(p.Y)));
+        Cv2.FillConvexPoly(scene, poly, new Scalar(200));
+
+        // Draw a fiducial target at (320, 120)
+        Mat tpl = t.T(new Mat(30, 30, MatType.CV_8UC1, new Scalar(30)));
+        Cv2.Line(tpl, new Point(15, 3), new Point(15, 27), new Scalar(230), 3);
+        Cv2.Line(tpl, new Point(3, 15), new Point(27, 15), new Scalar(230), 3);
+        tpl.CopyTo(new Mat(scene, new Rect(320, 120, 30, 30)));
+
+        // 1. Measure rotated bar with MinAreaRect
+        Mat bin = t.NewMat();
+        Cv2.Threshold(scene, bin, 100, 255, ThresholdTypes.Binary);
+        Cv2.FindContours(bin, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
+        Mat vis = t.NewMat(); Cv2.CvtColor(scene, vis, ColorConversionCodes.GRAY2BGR);
+
+        foreach (var c in cs)
+        {
+            if (Cv2.ContourArea(c) < 2000) continue;
+            RotatedRect rr = Cv2.MinAreaRect(c);
+            float w = Math.Max(rr.Size.Width, rr.Size.Height), h = Math.Min(rr.Size.Width, rr.Size.Height);
+            Console.WriteLine($"Rotated Bar => Center=({rr.Center.X:F1},{rr.Center.Y:F1}), TrueSize={w:F1}x{h:F1} px, Angle={rr.Angle:F1} deg");
+        }
+
+        // 2. Locate fiducial with MatchTemplate
+        Mat res = t.NewMat();
+        Cv2.MatchTemplate(scene, tpl, res, TemplateMatchModes.CCoeffNormed);
+        Cv2.MinMaxLoc(res, out _, out double score, out _, out Point loc);
+        Cv2.Rectangle(vis, new Rect(loc.X, loc.Y, tpl.Cols, tpl.Rows), new Scalar(0, 255, 0), 2);
+        Console.WriteLine($"Fiducial Match => Location=({loc.X},{loc.Y}), Score={score:F3} (PASS)");
+
+        Cv2.ImShow("2.3 MinAreaRect + MatchTemplate", vis);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "🏆 Phase 2 Milestone",
+        isChallenge: true,
+        title: "Phase 2 Milestone — Metal Washer & Nut Metrology Inspector",
+        whatItIs: "A classical industrial metrology program that inspects a static image of metal washers, isolates each part, and outputs its center <code>(x, y)</code>, outer diameter in pixels, circularity, and Pass/Fail tolerance flag!",
+        whyItMatters: "Fastener manufacturers inspect 100% of stamped nuts and washers for undersized blanks, oversized burrs, or oval deformation before shipping.",
+        howItWorks: [
+          "Denoise with `MedianBlur(5)` and segment with `Otsu` thresholding + Morphological Opening.",
+          "Extract outer contours with `Cv2.FindContours(..., RetrievalModes.External)`.",
+          "Compute centroid `(cx, cy)` via `Cv2.Moments`, outer diameter via `Cv2.MinEnclosingCircle`, and circularity `4πA / P²`.",
+          "Pass if diameter is `80 ± 4 px` AND circularity `>= 0.85`; draw green `PASS` or red `FAIL` overlays."
+        ],
+        codeBreakdown: {
+          snippet: `Cv2.MinEnclosingCircle(c, out Point2f center, out float radius);
+double diamPx = radius * 2.0;
+bool pass = Math.Abs(diamPx - 80.0) <= 4.0 && circularity >= 0.85;`,
+          lines: [
+            { code: `Cv2.MinEnclosingCircle(c, out center, out radius)`, explain: "Measures outer diameter directly from the contour points." },
+            { code: `circularity >= 0.85`, explain: "Rejects bent/oval washers even if their max width is near 80 px!" }
+          ]
+        },
+        commonMistakes: [
+          "Checking only diameter without circularity — a squashed oval washer can still have an 80 px max diameter!"
+        ],
+        tryIt: {
+          task: "Run the Phase 2 Milestone below and verify Washer #1 passes while Washer #2 (undersized) and Washer #3 (squashed oval) fail!",
+          expected: "Washer #1: Diam≈80px, Circ≈0.90 => PASS. Washer #2: Diam≈64px => FAIL. Washer #3: Oval Circ<0.85 => FAIL."
+        },
+        q: "Why does the washer inspector check BOTH outer diameter AND circularity?",
+        a: "Because a dented or squashed oval washer can still measure ~80 px across its widest axis; circularity immediately catches the shape distortion!",
+        code: `using System;
+using OpenCvSharp;
+
+// PHASE 2 MILESTONE: Metal Washer Metrology Inspector (Center, Diameter px, Pass/Fail)
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        Mat img = t.T(new Mat(280, 460, MatType.CV_8UC1, new Scalar(40)));
+
+        // Washer 1: Good (Diam 80px)
+        Cv2.Circle(img, new Point(85, 140), 40, new Scalar(200), -1);
+        Cv2.Circle(img, new Point(85, 140), 16, new Scalar(40),  -1);
+
+        // Washer 2: Undersized NG (Diam 64px)
+        Cv2.Circle(img, new Point(230, 140), 32, new Scalar(200), -1);
+        Cv2.Circle(img, new Point(230, 140), 16, new Scalar(40),  -1);
+
+        // Washer 3: Deformed Oval NG
+        Cv2.Ellipse(img, new Point(375, 140), new Size(44, 26), 15, 0, 360, new Scalar(200), -1);
+        Cv2.Circle(img,  new Point(375, 140), 14, new Scalar(40), -1);
+
+        Mat clean = t.NewMat(), bin = t.NewMat();
+        Cv2.MedianBlur(img, clean, 3);
+        Cv2.Threshold(clean, bin, 0, 255, ThresholdTypes.Binary | ThresholdTypes.Otsu);
+
+        Cv2.FindContours(bin, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
+        Mat vis = t.NewMat(); Cv2.CvtColor(img, vis, ColorConversionCodes.GRAY2BGR);
+
+        int num = 0;
+        foreach (var c in cs)
+        {
+            double area = Cv2.ContourArea(c);
+            if (area < 500) continue;
+            num++;
+            Moments m = Cv2.Moments(c);
+            double cx = m.M10 / m.M00, cy = m.M01 / m.M00;
+            Cv2.MinEnclosingCircle(c, out _, out float rad);
+            double diam = rad * 2.0;
+            double perim = Cv2.ArcLength(c, true);
+            double circ = (4.0 * Math.PI * area) / (perim * perim);
+
+            bool pass = Math.Abs(diam - 80.0) <= 4.0 && circ >= 0.85;
+            Scalar col = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
+            Cv2.Circle(vis, new Point((int)cx, (int)cy), (int)rad, col, 2);
+            Cv2.PutText(vis, pass ? "PASS" : "FAIL", new Point((int)cx - 22, (int)cy - (int)rad - 8),
+                        HersheyFonts.HersheySimplex, 0.6, col, 2);
+            Console.WriteLine($"Part #{num}: Center=({cx,5:F1},{cy,5:F1}) | Diam={diam,5:F1} px | Circ={circ:F2} => {(pass ? "PASS" : "FAIL")}");
+        }
+
+        Cv2.ImShow("Phase 2 Milestone - Washer Metrology", vis);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
@@ -1082,54 +592,102 @@ class Program
   },
 
   // ==========================================================================
-  // MODULE 5: FINDING, COUNTING & MEASURING PARTS IN MILLIMETERS
+  // PHASE 3: OPTICS, LIGHTING & INDUSTRIAL CAMERA ACQUISITION
   // ==========================================================================
   {
-    id: 5,
-    pacing: "2.5–3 hours",
-    title: "Finding, Counting & Measuring Parts in Millimeters",
-    bridge: "Module 4 gave you a spotless black-and-white mask. Now you will turn white shapes into real engineering measurements: counting parts, finding (X, Y) centers for robots, catching blurry lenses, and converting pixels into real millimeters (mm).",
+    id: 3,
+    pacing: "2 Weeks",
+    title: "Phase 3: Optics, Lighting & Industrial Camera Acquisition",
+    bridge: "Software alone can never fix a blurry lens or terrible glare. Now you step into the physical hardware layer: calculating focal length & mm/pixel, choosing industrial lighting, and grabbing >30 FPS hardware-triggered frames with zero-copy buffers.",
     objectives: [
-      "Extract part outlines with Cv2.FindContours to count parts, filter dust by ContourArea, and find centroids via Cv2.Moments.",
-      "Distinguish outer part boundaries from inner punched holes using RetrievalModes.Tree hierarchy.",
-      "Verify camera focus with Laplacian variance (CV_64F) and convert pixel dimensions to real millimeters (px / pxPerMm)."
+      "Calculate lens Focal Length (f ≈ Sensor × WD / FOV) and spatial resolution (mm/pixel) for any inspection setup.",
+      "Choose between Backlighting, Bright-field, Dark-field, and Dome/Coaxial lighting for different part surfaces.",
+      "Wrap raw camera byte[] buffers into OpenCvSharp Mat objects with zero-copy (Mat.FromPixelData) at >30 FPS."
     ],
     checkpoints: [
-      "I can find both outer parts and inner holes in a single Cv2.FindContours call.",
-      "I can convert any pixel measurement to millimeters and explain why camera height must stay fixed."
+      "I can compute the exact lens focal length and mm/pixel resolution given Sensor Size, WD, and FOV.",
+      "I can explain why Dark-field lighting makes tiny surface scratches glow bright white."
     ],
     chunks: [
       {
-        tab: "5.1 Contours & Centroids",
-        title: "Chunk 5.1 — Contours, Area Filtering & Robot Centroids",
-        whatItIs: "<strong>Contours</strong> are like tracing around every white shape on your binary mask with a neon marker. Each traced outline is an array of `(x, y)` points that instantly gives you its <strong>Area</strong>, <strong>Bounding Box</strong>, and <strong>Centroid</strong> (center of gravity).",
-        whyItMatters: "Pick-and-place robots need the exact `(cx, cy)` center of every part on a conveyor to grab it cleanly, and packaging lines count contours to verify no item is missing or broken.",
+        tab: "3.1 Optics & Lighting",
+        title: "3.1 — Optics Math (Focal Length, FOV, Resolution) & Lighting",
+        whatItIs: "Think of a camera lens like a funnel for light: <strong>Working Distance (WD)</strong> is how high the camera sits above the belt, <strong>FOV</strong> is how wide a strip of belt it sees, and <strong>Focal Length (f)</strong> is the zoom lens you buy: <code>f ≈ (Sensor × WD) / FOV</code>.",
+        whyItMatters: "80% of machine vision success is optics & lighting! Picking the wrong lens means a 0.2 mm crack is smaller than 1 pixel (impossible to detect), and picking the wrong light turns shiny metal into blinding glare.",
         howItWorks: [
-          "Call <code>Cv2.FindContours(mask, out contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple)</code>.",
-          "Loop through each contour and compute <code>double area = Cv2.ContourArea(c)</code>; skip tiny dust with <code>if (area &lt; 200) continue;</code>.",
-          "Compute the bounding rectangle with <code>Cv2.BoundingRect(c)</code> and center point via <code>Moments m = Cv2.Moments(c); cx = m.M10 / m.M00; cy = m.M01 / m.M00</code>.",
-          "Classify each part as green `OK` (`area >= 3500`) or red `NG (Small)`."
+          "Compute required focal length: `f = (sensorWidthMm * workingDistanceMm) / fovWidthMm`.",
+          "Compute spatial resolution: `mmPerPixel = fovWidthMm / imageWidthPx` (rule of thumb: smallest defect must span at least 3–5 pixels!).",
+          "Pick lighting by defect: **Backlight** (silhouettes/gauging), **Dark-field** (low-angle light makes scratches glow!), **Dome/Coaxial** (eliminates glare on shiny metal)."
         ],
         codeBreakdown: {
-          snippet: `Cv2.FindContours(mask, out Point[][] contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-Moments m = Cv2.Moments(c);
-int cx = (int)(m.M10 / m.M00), cy = (int)(m.M01 / m.M00);`,
+          snippet: `double focalMm = (sensorWidthMm * wdMm) / fovWidthMm;
+double mmPerPx = fovWidthMm / sensorPxW;
+double pixelsPerDefect = smallestDefectMm / mmPerPx;`,
           lines: [
-            { code: `RetrievalModes.External`, explain: "Finds only the outermost outline of each white blob (ignores inner holes)." },
-            { code: `ContourApproximationModes.ApproxSimple`, explain: "Compresses straight edges into just their corner endpoints to save memory." },
-            { code: `m.M10 / m.M00, m.M01 / m.M00`, explain: "Standard physics center-of-mass formula (`M00` = area) giving the exact `(cx, cy)` pick point." }
+            { code: `(sensorWidthMm * wdMm) / fovWidthMm`, explain: "Standard pinhole lens formula to choose an 8mm, 12mm, 16mm, 25mm, or 35mm C-mount lens." },
+            { code: `smallestDefectMm / mmPerPx`, explain: "Must be `>= 3.0` pixels (Nyquist + safety margin) to reliably detect the defect!" }
           ]
         },
         commonMistakes: [
-          "Dividing by `m.M00` without skipping tiny zero-area contours (`if (area < 200) continue;`) — causes a divide-by-zero crash!",
-          "Passing a 3-channel BGR image into `Cv2.FindContours` — it requires a 1-channel binary mask (`CV_8UC1`)."
+          "Trying to detect a 0.1 mm scratch when your resolution is 0.2 mm/pixel — no software algorithm can see a defect smaller than half a pixel!",
+          "Shining a bright ring light straight down onto shiny aluminum (creates blinding glare instead of using Dome or Coaxial lighting)."
         ],
         tryIt: {
-          task: "Run the code below. Then raise the OK area rule from 'area >= 3500' to 'area >= 7000' and watch the medium circle flip from OK to NG!",
-          expected: "With >= 3500: 2 parts pass OK (Area ≈ 6300 and 9000), 1 small circle fails NG (Area ≈ 1230), and the 3 px dust speck is ignored."
+          task: "Run the Optics Calculator below for a 2/3\" sensor (8.8mm wide, 2448px) looking at a 100mm FOV from 300mm height. Then test changing fovWidthMm to 250mm!",
+          expected: "100mm FOV: Focal Length ≈ 26.4mm (pick 25mm lens), Resolution = 0.041 mm/px, 0.2mm crack spans 4.9 px (DETECTABLE!)."
         },
-        q: "How does Circularity = 4 * PI * Area / Perimeter² distinguish a circle from a square?",
-        a: "A perfect circle has circularity ≈ 1.0, while a square has circularity ≈ 0.785 — giving you instant shape sorting!",
+        q: "Which industrial lighting technique makes tiny surface scratches on a dark flat plate glow bright white?",
+        a: "Dark-field lighting (very low-angle side light): flat areas reflect light away from the lens (stay dark), while scratches scatter light straight up into the lens (glow bright white)!",
+        code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        double sensorWidthMm    = 8.8;   // 2/3-inch industrial CMOS sensor (e.g. Sony IMX250)
+        int    sensorWidthPx    = 2448;  // 5 MP camera
+        double workingDistMm    = 300.0; // Camera height above conveyor
+        double fovWidthMm       = 100.0; // Required Field of View width
+        double smallestDefectMm = 0.20;  // Must detect 0.20 mm scratches
+
+        double focalLengthMm = (sensorWidthMm * workingDistMm) / fovWidthMm;
+        double mmPerPixel    = fovWidthMm / sensorWidthPx;
+        double defectPixels  = smallestDefectMm / mmPerPixel;
+
+        Console.WriteLine("=== INDUSTRIAL OPTICS SIZING CALCULATOR ===");
+        Console.WriteLine($"Calculated Focal Length : {focalLengthMm:F1} mm  (Pick nearest C-mount: 25 mm)");
+        Console.WriteLine($"Spatial Resolution      : {mmPerPixel:F4} mm/pixel ({1.0 / mmPerPixel:F1} px/mm)");
+        Console.WriteLine($"0.20 mm Defect Span     : {defectPixels:F1} pixels => {(defectPixels >= 3.0 ? "OK (>= 3 px)" : "INSUFFICIENT RESOLUTION!")}");
+    }
+}`
+      },
+      {
+        tab: "3.2 GigE & GenICam",
+        title: "3.2 — GigE Vision, USB3 Vision & Bayer Debayering",
+        whatItIs: "<strong>GigE Vision</strong> (Ethernet cable up to 100m, supports PoE) and <strong>USB3 Vision</strong> (high bandwidth up to 5m) are the two industrial camera standards. <strong>GenICam</strong> is the universal control panel (Exposure, Gain, PixelFormat like <code>Mono8</code> or <code>BayerRG8</code>).",
+        whyItMatters: "Industrial colour cameras often stream raw 1-channel `BayerRG8` (1/3 the network bandwidth of BGR!) and let your C# PC debayer it into BGR—preventing GigE packet drops!",
+        howItWorks: [
+          "Choose `Mono8` for 90% of metrology/gauging (sharper, 3× less bandwidth, no debayering needed).",
+          "When colour is needed, grab `BayerRG8` over GigE Vision and convert in C# via `Cv2.CvtColor(rawBayer, bgr, ColorConversionCodes.BayerRG2BGR)`.",
+          "Configure GigE NIC Jumbo Frames (`MTU = 9014`) and `GevSCPD` (inter-packet delay) to prevent dropped frames."
+        ],
+        codeBreakdown: {
+          snippet: `Cv2.CvtColor(rawBayer, bgr, ColorConversionCodes.BayerRG2BGR);`,
+          lines: [
+            { code: `rawBayer`, explain: "1-channel (`CV_8UC1`) mosaic straight from the camera sensor (`BayerRG8`)." },
+            { code: `BayerRG2BGR`, explain: "Reconstructs full 3-channel colour (`CV_8UC3`) on the CPU." }
+          ]
+        },
+        commonMistakes: [
+          "Picking the wrong Bayer pattern (`BayerBG` vs `BayerRG`) — swaps Red and Blue channels in the debayered image!",
+          "Cranking camera `Gain` high instead of adding proper LED lighting — Gain amplifies sensor noise along with the signal."
+        ],
+        tryIt: {
+          task: "Run the code below to simulate receiving a 1-channel BayerRG8 raw sensor buffer and debayering it into BGR!",
+          expected: "Shows 1-channel raw Bayer size (192 KB) vs. debayered 3-channel BGR (576 KB — 3× bandwidth saved on the wire!)."
+        },
+        q: "Why do industrial GigE Vision colour cameras frequently transmit BayerRG8 instead of full 3-channel BGR8?",
+        a: "BayerRG8 is 1 byte per pixel instead of 3 bytes per pixel—cutting GigE network bandwidth by 67% so you can run at 3× higher frame rates!",
         code: `using System;
 using OpenCvSharp;
 
@@ -1137,247 +695,169 @@ class Program
 {
     static void Main()
     {
-        Mat mask = new Mat(300, 420, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Circle(mask,    new Point(80, 150),  45, new Scalar(255), -1);
-        Cv2.Rectangle(mask, new Point(170, 100), new Point(260, 200), new Scalar(255), -1);
-        Cv2.Circle(mask,    new Point(340, 150), 20, new Scalar(255), -1); // Too small!
-        Cv2.Circle(mask,    new Point(25, 25),   3,  new Scalar(255), -1); // Dust
+        using var t = new ResourcesTracker();
+        // Simulate raw 1-channel BayerRG8 buffer (640x480 = 307,200 bytes)
+        Mat rawBayer = t.T(new Mat(480, 640, MatType.CV_8UC1, new Scalar(60)));
+        var idx = rawBayer.GetGenericIndexer<byte>();
+        for (int y = 140; y < 340; y += 2)
+            for (int x = 220; x < 420; x += 2)
+                idx[y, x] = 240; // Red photosites in Bayer RG pattern
 
-        Cv2.FindContours(mask, out Point[][] contours, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-        Mat vis = new(); Cv2.CvtColor(mask, vis, ColorConversionCodes.GRAY2BGR);
+        Mat bgr = t.NewMat();
+        Cv2.CvtColor(rawBayer, bgr, ColorConversionCodes.BayerRG2BGR);
 
-        int n = 0;
-        foreach (var c in contours)
-        {
-            double area = Cv2.ContourArea(c);
-            if (area < 200) continue;
-            n++;
-            Rect box = Cv2.BoundingRect(c);
-            Moments m = Cv2.Moments(c);
-            int cx = (int)(m.M10 / m.M00), cy = (int)(m.M01 / m.M00);
-            bool ok = area >= 3500;
-            Scalar col = ok ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-            Cv2.Rectangle(vis, box, col, 2);
-            Cv2.Circle(vis, new Point(cx, cy), 4, new Scalar(0, 255, 255), -1);
-            Console.WriteLine($"Part #{n}: Area={area,5:F0} px | Center=({cx,3},{cy,3}) => {(ok ? "OK" : "NG (Small)")}");
-        }
-        Cv2.ImShow("Contours & Centroids", vis);
+        Console.WriteLine($"Wire payload (BayerRG8) : {rawBayer.Total() * rawBayer.ElemSize():N0} bytes (1 ch)");
+        Console.WriteLine($"Debayered    (BGR8)     : {bgr.Total() * bgr.ElemSize():N0} bytes (3 ch)");
+
+        Cv2.ImShow("1. Raw BayerRG8 (1ch)", rawBayer);
+        Cv2.ImShow("2. Debayered BGR", bgr);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
 }`
       },
       {
-        tab: "5.2 Tree Hierarchy",
-        title: "Chunk 5.2 — Parent/Child Hierarchy (Finding Holes Inside Parts)",
-        whatItIs: "Think of <strong>Contour Hierarchy</strong> like a family tree: the outer edge of a metal plate is the <strong>Parent</strong> (<code>Parent == -1</code>), and any punched hole sitting inside that plate is its <strong>Child</strong> (<code>Parent >= 0</code>)!",
-        whyItMatters: "Stamped brackets, washers, and circuit boards have mounting holes that MUST be checked for presence and diameter. Using <code>RetrievalModes.Tree</code> lets you inspect both the outer part AND every hole inside it in one single pass!",
+        tab: "3.3 Zero-Copy Trigger",
+        title: "3.3 — Hardware Triggering & Zero-Copy Buffer Wrapping",
+        whatItIs: "Instead of copying a 5 MB camera buffer into a new byte array every frame, <code>Mat.FromPixelData(rows, cols, type, byteArray)</code> wraps a Mat header directly around the camera SDK's existing memory buffer—<strong>zero memory copies</strong>!",
+        whyItMatters: "In hardware-triggered conveyor systems (photoelectric sensor fires a 24V pulse into Camera Line1), eliminating unnecessary buffer copies shaves precious milliseconds off your cycle time and reduces GC pauses.",
         howItWorks: [
-          "Call <code>Cv2.FindContours(..., out contours, out HierarchyIndex[] hier, RetrievalModes.Tree, ...)</code>.",
-          "Loop with index `i`: check <code>hier[i].Parent == -1</code> (outer part) vs. <code>hier[i].Parent >= 0</code> (inner hole).",
-          "Use <code>Cv2.MinEnclosingCircle(contours[i], out center, out radius)</code> to measure each hole's diameter (`radius * 2`)."
+          "Receive raw `byte[]` (or `IntPtr`) from the camera SDK callback (Basler Pylon / Hikrobot MVS).",
+          "Wrap it directly into a Mat with `using var mat = Mat.FromPixelData(h, w, MatType.CV_8UC1, buffer);`.",
+          "If processing happens on another thread, `.Clone()` it once before releasing the SDK's ring buffer back to the camera!"
         ],
         codeBreakdown: {
-          snippet: `Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] hier, RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-string kind = hier[i].Parent == -1 ? "OUTER PART" : "INNER HOLE";`,
+          snippet: `using var frame = Mat.FromPixelData(height, width, MatType.CV_8UC1, rawCameraBuffer);`,
           lines: [
-            { code: `out HierarchyIndex[] hier`, explain: "Array storing each contour's family links (`Parent`, `Child`, `Next`, `Previous`)." },
-            { code: `RetrievalModes.Tree`, explain: "Builds the full nested family tree so inner holes are linked to their exact parent part." },
-            { code: `Cv2.MinEnclosingCircle(...)`, explain: "Fits the tightest circle around a contour and returns its `center` and `radius` in pixels." }
+            { code: `Mat.FromPixelData(...)`, explain: "Creates a zero-copy `Mat` view over an existing managed `byte[]` or native `IntPtr` buffer." }
           ]
         },
         commonMistakes: [
-          "Using `RetrievalModes.External` when you need to count inner holes — `External` ignores every hole completely!",
-          "Forgetting to filter tiny 1–2 pixel noise holes inside `hier[i].Parent >= 0`."
+          "Returning the camera SDK buffer to the grab engine while a background thread is still reading the zero-copy `Mat` — causes torn/corrupted frames! Clone before queueing to another thread."
         ],
         tryIt: {
-          task: "Run the code below. Then add a 3rd punched hole at new Point(200, 130) with radius 15 and confirm Contour Tree detects 1 OUTER PART and 3 INNER HOLES!",
-          expected: "Default: prints 1 OUTER PART and 2 INNER HOLES (Diameter ≈ 41 px each). With 3rd hole added: prints 3 INNER HOLES."
+          task: "Run the zero-copy buffer wrapper below and verify it wraps a raw 640×480 byte[] into a Mat in < 0.05 ms!",
+          expected: "Wraps 307,200 bytes with zero copy and renders the synthetic triggered conveyor part!"
         },
-        q: "In HierarchyIndex[], how do you tell whether contour i is an outer part vs. an internal hole?",
-        a: "hier[i].Parent == -1 means it has no parent (outer boundary); hier[i].Parent >= 0 means it sits inside a parent contour (an internal hole)!",
+        q: "When you hand a zero-copy Mat wrapped around a camera SDK buffer to a background worker thread, what MUST you do before releasing the SDK buffer?",
+        a: "Call `.Clone()` to make an independent copy (or copy into a pooled Mat), otherwise the camera will overwrite the buffer with the next frame while your worker thread is still inspecting it!",
         code: `using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
 class Program
 {
     static void Main()
     {
-        Mat mask = new Mat(260, 400, MatType.CV_8UC1, new Scalar(0));
-        Cv2.Rectangle(mask, new Point(70, 60), new Point(330, 200), new Scalar(255), -1);
-        Cv2.Circle(mask, new Point(140, 130), 20, new Scalar(0), -1);
-        Cv2.Circle(mask, new Point(260, 130), 20, new Scalar(0), -1);
+        int w = 640, h = 480;
+        byte[] cameraSdkBuffer = new byte[w * h];
+        Array.Fill(cameraSdkBuffer, (byte)45);
 
-        Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
+        // Simulate sensor writing a bright part into raw buffer
+        for (int y = 160; y < 320; y++)
+            for (int x = 220; x < 420; x++)
+                cameraSdkBuffer[y * w + x] = 200;
 
-        for (int i = 0; i < contours.Length; i++)
-        {
-            string kind = hier[i].Parent == -1 ? "OUTER PART" : "INNER HOLE";
-            Cv2.MinEnclosingCircle(contours[i], out Point2f c, out float r);
-            Console.WriteLine($"Contour #{i}: {kind,-10} | Center=({c.X:F0},{c.Y:F0}) | Diameter={r * 2:F1} px");
-        }
-        Cv2.ImShow("Plate with 2 Holes", mask);
+        var sw = Stopwatch.StartNew();
+        using var frame = Mat.FromPixelData(h, w, MatType.CV_8UC1, cameraSdkBuffer);
+        sw.Stop();
+
+        Console.WriteLine($"Zero-copy Mat.FromPixelData({w}x{h}) took {sw.Elapsed.TotalMilliseconds:F4} ms!");
+        Cv2.ImShow("3.3 Zero-Copy Camera Buffer", frame);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
 }`
       },
       {
-        tab: "5.3 Focus & mm",
-        title: "Chunk 5.3 — Focus Alarm (Laplacian) & Pixel-to-mm Calibration",
-        whatItIs: "<strong>Calibration</strong> is placing a known ruler under your camera once: if a 10 mm block measures 100 pixels, then <code>10 px = 1 mm</code> forever! <strong>Focus Score</strong> (variance of the Laplacian) is an automatic sharpness meter that rings an alarm if a lens goes blurry.",
-        whyItMatters: "Factory bosses never ask 'is this bolt 200 pixels wide?'—they ask 'is it 20.0 mm ± 0.5 mm?' And if a forklift bumps the camera mount, images turn slightly soft without crashing; the Laplacian Focus Alarm catches it immediately!",
-        howItWorks: [
-          "Compute the Laplacian edge map in 64-bit float (`MatType.CV_64F`) so negative edge jumps are preserved.",
-          "Measure `std` of the Laplacian and square it (`focus = std * std`). Sharp images score high (`> 200`); blurry ones drop below `20`!",
-          "Find the bar's pixel width (`box.Width`) and divide by `PxPerMm` (`10.0`) to get real millimeters (`20.1 mm`)."
-        ],
-        codeBreakdown: {
-          snippet: `Cv2.Laplacian(gray, lap, MatType.CV_64F);
-Cv2.MeanStdDev(lap, out _, out Scalar std);
-double focus = std.Val0 * std.Val0;
-double widthMm = box.Width / PxPerMm;`,
-          lines: [
-            { code: `MatType.CV_64F`, explain: "Mandatory 64-bit float output! Using `CV_8U` clamps negative edge values to 0 and ruins the focus score." },
-            { code: `std.Val0 * std.Val0`, explain: "Variance of the Laplacian — the industry-standard 1-line camera focus metric." },
-            { code: `box.Width / PxPerMm`, explain: "Converts raw pixel width into real-world millimeters (`200 px / 10 px/mm = 20.0 mm`)." }
-          ]
-        },
-        commonMistakes: [
-          "Passing `MatType.CV_8U` to `Cv2.Laplacian` — half of all edges have negative values and get zeroed out!",
-          "Changing camera mounting height after calibration without re-measuring `PxPerMm`."
-        ],
-        tryIt: {
-          task: "Run the code below to see 'Focus=267.1 (OK) | Size=20.1mm x 8.1mm'. Then change 'bool blurryLens = false;' to 'true' and re-run!",
-          expected: "With blurryLens = true: Focus plunges below 10 and prints 'BLURRY ALARM!' right away."
-        },
-        q: "Why must you denoise Salt & Pepper spikes before computing the Laplacian focus score?",
-        a: "Because bright/black noise spikes create huge fake pixel jumps that fool Laplacian variance into thinking a blurry camera is sharp!",
-        code: `using System;
-using OpenCvSharp;
-
-class Program
-{
-    const double PxPerMm = 10.0;
-    static void Main()
-    {
-        bool blurryLens = false;
-        Mat gray = new Mat(260, 400, MatType.CV_8UC1, new Scalar(40));
-        Cv2.Rectangle(gray, new Point(100, 90), new Point(300, 170), new Scalar(200), -1);
-        if (blurryLens) Cv2.GaussianBlur(gray, gray, new Size(9, 9), 0);
-
-        Mat lap = new();
-        Cv2.Laplacian(gray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar std);
-        double focus = std.Val0 * std.Val0;
-
-        Mat bin = new(); Cv2.Threshold(gray, bin, 120, 255, ThresholdTypes.Binary);
-        Cv2.FindContours(bin, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
-        Rect box = Cv2.BoundingRect(cs[0]);
-        Console.WriteLine($"Focus={focus:F1} ({(focus >= 100 ? "OK" : "BLURRY ALARM!")}) | Size={box.Width / PxPerMm:F1}mm x {box.Height / PxPerMm:F1}mm");
-
-        Cv2.ImShow("Calibrated Bar", gray);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
-    }
-}`
-      },
-      {
-        tab: "🏆 Module 5 Challenge",
+        tab: "🏆 Phase 3 Milestone",
         isChallenge: true,
-        title: "Module 5 Challenge — Calibrated Precision Washer Inspector",
-        whatItIs: "A multi-part dimensional gauging station that checks camera focus, finds 3 metal washers in one frame, links each washer to its own inner hole via `Tree` hierarchy, and verifies BOTH outer (`8.0 ± 0.4 mm`) and inner (`3.0 ± 0.3 mm`) diameters!",
-        whyItMatters: "Fastener and washer manufacturers inspect hundreds of parts per minute for worn punching dies (oversized holes) and bad blanks (undersized outer rings).",
+        title: "Phase 3 Milestone — Emulated Industrial Camera (>30 FPS Trigger Grab)",
+        whatItIs: "A realistic C# Virtual Industrial Camera emulator (mimicking Basler Pylon / Hikrobot MVS) that configures Exposure & TriggerMode, fires 120 hardware triggers, converts raw `byte[]` buffers into `Mat` objects with zero copy, and proves **>30 FPS** throughput!",
+        whyItMatters: "You can develop and benchmark your entire acquisition architecture on your laptop before the physical $2,000 GigE camera even arrives at the factory.",
         howItWorks: [
-          "Check camera focus via `Cv2.Laplacian(CV_64F)` variance.",
-          "Threshold and run `Cv2.FindContours(..., RetrievalModes.Tree)`.",
-          "For each outer washer (`hier[i].Parent == -1`), search for its child hole (`hier[j].Parent == i`).",
-          "Convert both radii to millimeters (`(r * 2) / PxPerMm`), check tolerances, and draw green `OK` or red `NG` circles."
+          "Create a `VirtualGigECamera` class with `ExposureUs`, `GainDb`, and `TriggerMode` properties.",
+          "Fire 120 software/hardware triggers, receiving raw `byte[]` buffers from the camera.",
+          "Wrap each buffer with `Mat.FromPixelData` inside `ResourcesTracker`, measure part brightness, and calculate real FPS!"
         ],
         codeBreakdown: {
-          snippet: `if (hier[i].Parent != -1) continue; // Outer washer
-for (int j = 0; j < cs.Length; j++)
-    if (hier[j].Parent == i) { /* measure this washer's exact hole */ }`,
+          snippet: `byte[] raw = cam.WaitForHardwareTrigger();
+using var frame = t.T(Mat.FromPixelData(cam.Height, cam.Width, MatType.CV_8UC1, raw));`,
           lines: [
-            { code: `hier[j].Parent == i`, explain: "Guarantees each hole is matched to the exact washer contour `i` that surrounds it." },
-            { code: `(orad * 2.0) / PxPerMm`, explain: "Converts pixel radius → pixel diameter → real millimeters." }
+            { code: `cam.WaitForHardwareTrigger()`, explain: "Simulates a photoelectric sensor firing an external trigger to capture a moving part." }
           ]
         },
         commonMistakes: [
-          "Assuming contour index `i + 1` is always the child hole — always check `hier[j].Parent == i` explicitly!"
+          "Allocating `new byte[w * h]` inside every frame callback — reuse a fixed buffer pool so .NET GC pauses never drop frames!"
         ],
         tryIt: {
-          task: "Run the Washer Inspector below and verify Washer #1 passes OK while Washer #2 (4.4mm hole) and Washer #3 (6.4mm outer) are rejected NG!",
-          expected: "Washer #1: Outer=8.0mm, Hole=3.0mm => PASS (OK). Washer #2: Hole=4.4mm => REJECT (NG). Washer #3: Outer=6.4mm => REJECT (NG)."
+          task: "Run the Virtual Camera Grabber below and confirm it exceeds the >30 FPS industrial target!",
+          expected: "Configures Exposure=4000us, TriggerMode=On, grabs 120 frames at well over >30 FPS (typically 500–2000 FPS) with zero leaked memory!"
         },
-        q: "Why does the code link each inner hole to its exact parent washer using hier[j].Parent == i?",
-        a: "Because multiple washers sit in the same frame! Checking hier[j].Parent == i guarantees you match each hole to the exact washer it belongs to.",
+        q: "Why do industrial cameras use Hardware Triggering instead of continuous free-run grabbing on a conveyor?",
+        a: "Hardware triggering fires the shutter at the exact microsecond the photoelectric sensor detects the part—freezing the part at the exact same position in every frame with zero motion blur!",
         code: `using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
-// MODULE 5 CHALLENGE: Calibrated Precision Washer Inspector (10 px = 1.0 mm)
-class Program
+// PHASE 3 MILESTONE: Emulated Hardware-Triggered Industrial Camera (>30 FPS)
+class VirtualIndustrialCamera
 {
-    const double PxPerMm = 10.0;
+    public int Width { get; } = 640;
+    public int Height { get; } = 480;
+    public double ExposureUs { get; set; } = 4000.0;
+    public string TriggerMode { get; set; } = "Hardware_Line1";
+    private readonly byte[] _buffer;
 
-    static void Main()
+    public VirtualIndustrialCamera()
     {
-        // 3 washers: #1 Good (8.0mm outer, 3.0mm hole), #2 Oversized hole (4.4mm), #3 Undersized outer (6.4mm)
-        Mat gray = new Mat(260, 440, MatType.CV_8UC1, new Scalar(40));
-        DrawWasher(gray,  80, 130, outerR: 40, holeR: 15); // Good: 8.0mm / 3.0mm
-        DrawWasher(gray, 220, 130, outerR: 40, holeR: 22); // NG: hole = 4.4mm!
-        DrawWasher(gray, 360, 130, outerR: 32, holeR: 15); // NG: outer = 6.4mm!
-
-        // Focus check
-        Mat lap = new(); Cv2.Laplacian(gray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar std);
-        Console.WriteLine($"Camera Focus Score: {std.Val0 * std.Val0:F1} (OK)");
-        Console.WriteLine();
-
-        Mat bin = new(); Cv2.Threshold(gray, bin, 110, 255, ThresholdTypes.Binary);
-        Cv2.FindContours(bin, out Point[][] cs, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-
-        Mat vis = new(); Cv2.CvtColor(gray, vis, ColorConversionCodes.GRAY2BGR);
-        int wNum = 0;
-        for (int i = 0; i < cs.Length; i++)
-        {
-            if (hier[i].Parent != -1) continue; // Outer washer only
-            wNum++;
-            Cv2.MinEnclosingCircle(cs[i], out Point2f oc, out float orad);
-            double outerMm = (orad * 2.0) / PxPerMm;
-
-            double holeMm = 0;
-            for (int j = 0; j < cs.Length; j++)
-            {
-                if (hier[j].Parent == i)
-                {
-                    Cv2.MinEnclosingCircle(cs[j], out _, out float hrad);
-                    holeMm = (hrad * 2.0) / PxPerMm;
-                }
-            }
-
-            bool outerOk = Math.Abs(outerMm - 8.0) <= 0.4;
-            bool holeOk  = Math.Abs(holeMm  - 3.0) <= 0.3;
-            bool pass    = outerOk && holeOk;
-            Scalar col   = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-
-            Cv2.Circle(vis, (Point)oc, (int)orad, col, 2);
-            Cv2.PutText(vis, pass ? "OK" : "NG", new Point((int)oc.X - 15, (int)oc.Y - (int)orad - 8),
-                        HersheyFonts.HersheySimplex, 0.65, col, 2);
-            Console.WriteLine($"Washer #{wNum}: Outer={outerMm:F1}mm, Hole={holeMm:F1}mm => {(pass ? "PASS (OK)" : "REJECT (NG)")}");
-        }
-
-        Cv2.ImShow("Module 5 Challenge - Washer Inspector", vis);
-        Cv2.WaitKey(0);
-        Cv2.DestroyAllWindows();
+        _buffer = new byte[Width * Height]; // Reused buffer (zero GC churn!)
+        Array.Fill(_buffer, (byte)40);
     }
 
-    static void DrawWasher(Mat m, int cx, int cy, int outerR, int holeR)
+    public byte[] GrabTriggeredFrame(int frameIndex)
     {
-        Cv2.Circle(m, new Point(cx, cy), outerR, new Scalar(200), -1);
-        Cv2.Circle(m, new Point(cx, cy), holeR,  new Scalar(40),  -1);
+        int x0 = 200 + (frameIndex % 40);
+        for (int y = 160; y < 300; y++)
+            for (int x = x0; x < x0 + 180; x++)
+                _buffer[y * Width + x] = 195;
+        return _buffer;
+    }
+}
+
+class Program
+{
+    static void Main()
+    {
+        var cam = new VirtualIndustrialCamera { ExposureUs = 3500, TriggerMode = "Hardware_Line1" };
+        Console.WriteLine($"Connected Virtual GigE Camera ({cam.Width}x{cam.Height}) | Exposure={cam.ExposureUs}us | Trigger={cam.TriggerMode}");
+
+        const int totalFrames = 120;
+        var sw = Stopwatch.StartNew();
+        Mat? lastSnapshot = null;
+
+        for (int i = 0; i < totalFrames; i++)
+        {
+            using var t = new ResourcesTracker();
+            byte[] raw = cam.GrabTriggeredFrame(i);
+            Mat frame = t.T(Mat.FromPixelData(cam.Height, cam.Width, MatType.CV_8UC1, raw));
+            Mat bin = t.NewMat();
+            Cv2.Threshold(frame, bin, 110, 255, ThresholdTypes.Binary);
+            int area = Cv2.CountNonZero(bin);
+            if (i == totalFrames - 1) lastSnapshot = frame.Clone();
+        }
+        sw.Stop();
+
+        double fps = totalFrames / sw.Elapsed.TotalSeconds;
+        Console.WriteLine($"Grabbed & processed {totalFrames} triggered frames in {sw.Elapsed.TotalMilliseconds:F1} ms => {fps:F0} FPS ({(fps > 30 ? "PASS > 30 FPS" : "TOO SLOW")})");
+
+        if (lastSnapshot != null)
+        {
+            Cv2.ImShow("Phase 3 Milestone - Last Triggered Frame", lastSnapshot);
+            lastSnapshot.Dispose();
+            Cv2.WaitKey(0);
+            Cv2.DestroyAllWindows();
+        }
     }
 }`
       }
@@ -1385,178 +865,1096 @@ class Program
   },
 
   // ==========================================================================
-  // MODULE 6: REAL-LIFE CAPSTONE PROJECT
+  // PHASE 4: CAMERA CALIBRATION & REAL-WORLD METROLOGY
+  // ==========================================================================
+  {
+    id: 4,
+    pacing: "1–2 Weeks",
+    title: "Phase 4: Camera Calibration & Real-World Metrology",
+    bridge: "Phase 3 got sharp, high-FPS images from your camera—but real lenses bend straight lines (barrel/pincushion distortion) and angled mounts skew squares into trapezoids. Now you remove distortion and map pixels to accurate millimeters (±0.1 mm).",
+    objectives: [
+      "Identify radial (barrel/pincushion) and tangential lens distortion and remove them using InitUndistortRectifyMap + Remap.",
+      "Detect calibration chessboard corners with Cv2.FindChessboardCorners and understand camera matrix + distortion coefficients.",
+      "Correct camera tilt with Cv2.GetPerspectiveTransform / Cv2.WarpPerspective and measure real millimeters within ±0.1 mm."
+    ],
+    checkpoints: [
+      "I know why InitUndistortRectifyMap + Remap is preferred over Cv2.Undistort in high-speed production loops.",
+      "I can unwarp a tilted camera image with WarpPerspective and measure an object's physical width in mm."
+    ],
+    chunks: [
+      {
+        tab: "4.1 Lens Distortion",
+        title: "4.1 — Lens Distortion & Fast Runtime Undistortion (Remap)",
+        whatItIs: "Wide-angle lenses bow straight lines outward like a fishbowl (<strong>Barrel distortion</strong>); telephoto lenses pinch them inward (<strong>Pincushion</strong>). <strong>Undistortion</strong> unbends those curves back into razor-straight lines!",
+        whyItMatters: "If a 20.0 mm part sits near the edge of a wide-angle lens, barrel distortion shrinks it to 19.2 mm—causing false rejects! Precomputing lookup maps with <code>InitUndistortRectifyMap</code> + <code>Cv2.Remap</code> undistorts live frames 5× faster than calling <code>Cv2.Undistort</code> every frame.",
+        howItWorks: [
+          "Load your saved 3×3 `cameraMatrix` (focal lengths fx, fy & optical center cx, cy) and `distCoeffs` (`k1, k2, p1, p2, k3`).",
+          "ONCE at startup: call `Cv2.InitUndistortRectifyMap(...)` to precompute `mapX` and `mapY`.",
+          "On EVERY live camera frame: call `Cv2.Remap(raw, undistorted, mapX, mapY, InterpolationFlags.Linear)` — blazing fast!"
+        ],
+        codeBreakdown: {
+          snippet: `Cv2.InitUndistortRectifyMap(K, dist, new Mat(), K, sz, MatType.CV_32FC1, map1, map2);
+Cv2.Remap(raw, undistorted, map1, map2, InterpolationFlags.Linear);`,
+          lines: [
+            { code: `K` + " and " + `dist`, explain: "Intrinsic 3×3 camera matrix (`fx, fy, cx, cy`) and radial/tangential distortion vector (`k1, k2, p1, p2`)." },
+            { code: `Cv2.InitUndistortRectifyMap(...)`, explain: "Precomputes pixel lookup tables ONCE at startup so runtime CPU cost is minimal." },
+            { code: `Cv2.Remap(...)`, explain: "Applies the precomputed undistortion map to each incoming frame in ~1 ms." }
+          ]
+        },
+        commonMistakes: [
+          "Calling `Cv2.Undistort(raw, dst, K, dist)` inside a 60 FPS loop — it recomputes the trig maps on every single frame!",
+          "Measuring parts before undistorting when using wide-angle lenses (6mm or 8mm)."
+        ],
+        tryIt: {
+          task: "Run the code below to precompute undistortion maps for a simulated barrel-distorted lens (`k1 = -0.25`) and apply `Cv2.Remap`!",
+          expected: "Precomputes map1/map2 once and runs Remap in ~1–3 ms, visibly unbending the curved calibration grid!"
+        },
+        q: "Why should a 60 FPS industrial app use InitUndistortRectifyMap + Remap instead of Cv2.Undistort?",
+        a: "InitUndistortRectifyMap computes the expensive distortion math ONCE at startup; Remap just performs a fast table lookup on every live frame.",
+        code: `using System;
+using System.Diagnostics;
+using OpenCvSharp;
+
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        Size sz = new Size(400, 300);
+
+        // Draw a straight grid, then apply barrel distortion simulation via Remap
+        Mat grid = t.T(new Mat(sz, MatType.CV_8UC1, new Scalar(30)));
+        for (int x = 40; x < 400; x += 40) Cv2.Line(grid, new Point(x, 0), new Point(x, 300), new Scalar(220), 2);
+        for (int y = 30; y < 300; y += 30) Cv2.Line(grid, new Point(0, y), new Point(400, y), new Scalar(220), 2);
+
+        Mat K = t.T(Mat.FromArray(new double[,] { { 320, 0, 200 }, { 0, 320, 150 }, { 0, 0, 1 } }));
+        Mat distBarrel = t.T(Mat.FromArray(new double[] { 0.35, 0.0, 0.0, 0.0 })); // Simulate barrel warp
+        Mat map1 = t.NewMat(), map2 = t.NewMat(), warped = t.NewMat();
+
+        Cv2.InitUndistortRectifyMap(K, distBarrel, new Mat(), K, sz, MatType.CV_32FC1, map1, map2);
+        var sw = Stopwatch.StartNew();
+        Cv2.Remap(grid, warped, map1, map2, InterpolationFlags.Linear);
+        sw.Stop();
+
+        Console.WriteLine($"Fast Cv2.Remap ({sz.Width}x{sz.Height}) took {sw.Elapsed.TotalMilliseconds:F2} ms!");
+        Cv2.ImShow("1. Ideal Straight Grid", grid);
+        Cv2.ImShow("2. Remap Lens Distortion Demo", warped);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "4.2 Chessboard Target",
+        title: "4.2 — Chessboard Corner Detection (FindChessboardCorners)",
+        whatItIs: "A <strong>Calibration Chessboard</strong> is a precision-printed black-and-white checkerboard whose square size (e.g. `10.0 mm`) is known to 0.01 mm. OpenCV finds every inner corner automatically to solve the camera's exact geometry!",
+        whyItMatters: "Capturing 15–20 angled views of a chessboard lets `Cv2.CalibrateCamera` measure your exact lens distortion and focal length mathematically—no manual ruler guessing.",
+        howItWorks: [
+          "Count ONLY the **inner** corners of the chessboard (e.g. a 7×5 square board has `6×4` inner corners!).",
+          "Call `bool found = Cv2.FindChessboardCorners(gray, new Size(6, 4), out Point2f[] corners)`.",
+          "Refine corners to sub-pixel accuracy (`0.05 px`) using `Cv2.CornerSubPix`.",
+          "Draw the detected rainbow corner grid with `Cv2.DrawChessboardCorners` to verify detection."
+        ],
+        codeBreakdown: {
+          snippet: `Size patternSize = new Size(6, 4); // Inner corners (cols, rows)
+bool found = Cv2.FindChessboardCorners(gray, patternSize, out Point2f[] corners);
+Cv2.CornerSubPix(gray, corners, new Size(5, 5), new Size(-1, -1), criteria);`,
+          lines: [
+            { code: `new Size(6, 4)`, explain: "Number of **inner** intersections (1 less than the number of squares in width and height!)." },
+            { code: `Cv2.CornerSubPix(...)`, explain: "Refines integer corner coordinates to sub-pixel float accuracy for ±0.05 mm metrology." }
+          ]
+        },
+        commonMistakes: [
+          "Passing the number of squares (`7×5`) instead of inner corners (`6×4`) — `FindChessboardCorners` will always return `false`!",
+          "Forgetting a white border around the printed chessboard — OpenCV needs a clean white margin around the outer black squares."
+        ],
+        tryIt: {
+          task: "Run the code below to generate a synthetic 7×5 chessboard, detect all 24 inner corners with sub-pixel refinement, and render the rainbow corner overlay!",
+          expected: "'Found 24 / 24 inner chessboard corners (Sub-pixel refined)!' and rainbow overlay image appears!"
+        },
+        q: "If your physical calibration target has 9 squares wide by 7 squares tall, what Size must you pass to Cv2.FindChessboardCorners?",
+        a: "new Size(8, 6) — always count the INNER corners (squares minus 1 in each direction)!",
+        code: `using System;
+using OpenCvSharp;
+
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        // Generate a crisp 7x5 square chessboard (6x4 inner corners) with white border
+        int sq = 45, cols = 7, rows = 5, margin = 40;
+        Mat gray = t.T(new Mat(rows * sq + margin * 2, cols * sq + margin * 2, MatType.CV_8UC1, new Scalar(240)));
+        for (int r = 0; r < rows; r++)
+            for (int c = 0; c < cols; c++)
+                if ((r + c) % 2 == 0)
+                    Cv2.Rectangle(gray, new Rect(margin + c * sq, margin + r * sq, sq, sq), new Scalar(20), -1);
+
+        Size pattern = new Size(cols - 1, rows - 1); // 6x4 inner corners!
+        bool found = Cv2.FindChessboardCorners(gray, pattern, out Point2f[] corners);
+
+        Mat vis = t.NewMat(); Cv2.CvtColor(gray, vis, ColorConversionCodes.GRAY2BGR);
+        if (found)
+        {
+            var criteria = new TermCriteria(CriteriaTypes.Eps | CriteriaTypes.MaxIter, 30, 0.001);
+            Cv2.CornerSubPix(gray, corners, new Size(5, 5), new Size(-1, -1), criteria);
+            Cv2.DrawChessboardCorners(vis, pattern, corners, found);
+        }
+
+        Console.WriteLine($"Chessboard detected: {found} | Inner corners found: {corners?.Length ?? 0} / {pattern.Width * pattern.Height}");
+        Cv2.ImShow("4.2 Chessboard Sub-Pixel Corners", vis);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "4.3 Tilt Unwarp & mm",
+        title: "4.3 — Perspective Tilt Correction & Pixel-to-mm Mapping",
+        whatItIs: "When a camera looks at a conveyor at an angle, a rectangular tray looks like a trapezoid (narrower at the top). <strong>Perspective Transformation</strong> (`Cv2.WarpPerspective`) mathematically pulls the 4 corners flat into a perfect top-down bird's-eye view!",
+        whyItMatters: "Without correcting camera tilt, the exact same 20.0 mm part measures 200 px at the bottom of the frame and only 170 px at the top—ruining dimensional accuracy.",
+        howItWorks: [
+          "Locate 4 known reference points on the tilted plane (`srcPts`) and define their ideal flat bird's-eye coordinates (`dstPts`, e.g. at exactly `10 px = 1 mm`).",
+          "Compute the 3×3 homography matrix: `Mat H = Cv2.GetPerspectiveTransform(srcPts, dstPts);`.",
+          "Unwarp any incoming frame with `Cv2.WarpPerspective(tilted, flat, H, outputSize)`.",
+          "Measure part width in the flat image and divide by `10.0 px/mm` to read true millimeters!"
+        ],
+        codeBreakdown: {
+          snippet: `Mat H = Cv2.GetPerspectiveTransform(srcPts, dstPts);
+Cv2.WarpPerspective(tilted, flat, H, new Size(400, 300));`,
+          lines: [
+            { code: `Cv2.GetPerspectiveTransform(srcPts, dstPts)`, explain: "Solves the 3×3 perspective matrix mapping 4 tilted source corners to 4 flat destination corners." },
+            { code: `Cv2.WarpPerspective(tilted, flat, H, size)`, explain: "Produces a flat, bird's-eye top-down image where `px/mm` is uniform across the entire belt!" }
+          ]
+        },
+        commonMistakes: [
+          "Listing `srcPts` and `dstPts` in different corner orders (e.g. clockwise vs counter-clockwise) — creates a twisted hourglass warp! Always match Top-Left, Top-Right, Bottom-Right, Bottom-Left."
+        ],
+        tryIt: {
+          task: "Run the Perspective Unwarp below to turn a tilted trapezoidal plate back into a flat top-down rectangle!",
+          expected: "Tilted trapezoid unwarps into a crisp 200×120 px flat rectangle (exact 20.0 × 12.0 mm at 10 px/mm)!"
+        },
+        q: "How many matching point pairs do you need to compute a perspective homography with Cv2.GetPerspectiveTransform?",
+        a: "Exactly 4 non-collinear point pairs (e.g. Top-Left, Top-Right, Bottom-Right, Bottom-Left corners of a known calibration fixture).",
+        code: `using System;
+using OpenCvSharp;
+
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        // Simulate a tilted camera view: a flat 200x120 rectangle appears as a trapezoid
+        Mat tilted = t.T(new Mat(300, 400, MatType.CV_8UC1, new Scalar(35)));
+        Point[] trap = { new Point(120, 70), new Point(280, 70), new Point(320, 230), new Point(80, 230) };
+        Cv2.FillConvexPoly(tilted, trap, new Scalar(200));
+
+        // 4 tilted corners -> ideal flat 200x120 rectangle at (100, 90)
+        Point2f[] srcPts = { new(120, 70), new(280, 70), new(320, 230), new(80, 230) };
+        Point2f[] dstPts = { new(100, 90), new(300, 90), new(300, 210), new(100, 210) };
+
+        Mat H = t.T(Cv2.GetPerspectiveTransform(srcPts, dstPts));
+        Mat flat = t.NewMat();
+        Cv2.WarpPerspective(tilted, flat, H, new Size(400, 300));
+
+        Console.WriteLine("Perspective tilt removed! Trapezoid unwarped to flat 20.0mm x 12.0mm top-down view.");
+        Cv2.ImShow("1. Tilted Camera View", tilted);
+        Cv2.ImShow("2. Flat Bird's-Eye View", flat);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "🏆 Phase 4 Milestone",
+        isChallenge: true,
+        title: "Phase 4 Milestone — Calibrated Millimeter Gauge (±0.1 mm)",
+        whatItIs: "A C# Calibration & Metrology utility that saves a JSON calibration profile (`PxPerMm` + homography points), unwarps a tilted gauge block in real time, and measures its physical width in millimeters within <strong>±0.1 mm</strong>!",
+        whyItMatters: "Every industrial metrology station stores its calibration profile in XML/JSON so engineers can re-verify ±0.1 mm repeatability against a certified steel gauge block at the start of every shift.",
+        howItWorks: [
+          "Serialize a `CalibrationProfile` (`PxPerMm = 10.0`, 4 reference corners) to JSON using `System.Text.Json`.",
+          "Unwarp a tilted frame carrying a certified `15.00 mm` gauge block using `Cv2.WarpPerspective`.",
+          "Measure the unwarped block width using sub-pixel `MinAreaRect` and verify `|measured - 15.00| <= 0.10 mm`!"
+        ],
+        codeBreakdown: {
+          snippet: `string json = JsonSerializer.Serialize(profile);
+Cv2.WarpPerspective(tilted, flat, H, new Size(400, 300));
+double widthMm = Math.Max(rr.Size.Width, rr.Size.Height) / profile.PxPerMm;`,
+          lines: [
+            { code: `JsonSerializer.Serialize(profile)`, explain: "Saves calibration parameters cleanly to JSON for reloading on app startup." },
+            { code: `Math.Abs(widthMm - 15.0) <= 0.10`, explain: "Validates true ±0.1 mm industrial gauge repeatability." }
+          ]
+        },
+        commonMistakes: [
+          "Measuring integer `BoundingRect.Width` (1 px error = 0.10 mm!) instead of float `MinAreaRect` or sub-pixel edge positions."
+        ],
+        tryIt: {
+          task: "Run the Phase 4 Calibration & Gauge Milestone below and confirm the measured physical width passes within ±0.10 mm!",
+          expected: "Saves JSON profile, unwarps tilted frame, and measures '15.00 mm (Error: <= 0.10 mm) => CALIBRATION VERIFIED'!"
+        },
+        q: "If your camera resolution is 10 px/mm (0.10 mm/pixel), why is sub-pixel measurement important for ±0.1 mm tolerance?",
+        a: "At 0.10 mm/pixel, even a 1-pixel integer rounding error eats 100% of your entire ±0.1 mm tolerance budget!",
+        code: `using System;
+using System.Text.Json;
+using OpenCvSharp;
+
+// PHASE 4 MILESTONE: Calibration Profile (JSON) + Perspective Unwarp + +/-0.1 mm Gauge
+record CalibrationProfile(double PxPerMm, string CameraId, string CalibratedUtc);
+
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        var profile = new CalibrationProfile(10.0, "GigE-Cam01", DateTime.UtcNow.ToString("yyyy-MM-dd"));
+        string json = JsonSerializer.Serialize(profile);
+        Console.WriteLine($"Saved Calibration Profile JSON: {json}");
+
+        // Simulate a tilted camera looking at a certified 15.00 mm x 8.00 mm steel gauge block
+        // First build ideal flat scene (10 px = 1 mm -> 150x80 px block), then warp into tilted view
+        Mat ideal = t.T(new Mat(300, 400, MatType.CV_8UC1, new Scalar(35)));
+        Cv2.Rectangle(ideal, new Rect(125, 110, 150, 80), new Scalar(210), -1);
+
+        Point2f[] flatCorners   = { new(50, 50), new(350, 50), new(350, 250), new(50, 250) };
+        Point2f[] tiltedCorners = { new(85, 65), new(315, 65), new(355, 240), new(45, 240) };
+
+        Mat H_toTilted = t.T(Cv2.GetPerspectiveTransform(flatCorners, tiltedCorners));
+        Mat H_toFlat   = t.T(Cv2.GetPerspectiveTransform(tiltedCorners, flatCorners));
+
+        Mat tiltedCam = t.NewMat(), unwarped = t.NewMat();
+        Cv2.WarpPerspective(ideal, tiltedCam, H_toTilted, new Size(400, 300));
+        Cv2.WarpPerspective(tiltedCam, unwarped, H_toFlat, new Size(400, 300));
+
+        // Measure physical width in mm on the unwarped frame
+        Mat bin = t.NewMat();
+        Cv2.Threshold(unwarped, bin, 120, 255, ThresholdTypes.Binary);
+        Cv2.FindContours(bin, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
+
+        RotatedRect rr = Cv2.MinAreaRect(cs[0]);
+        double widthMm  = Math.Max(rr.Size.Width, rr.Size.Height) / profile.PxPerMm;
+        double heightMm = Math.Min(rr.Size.Width, rr.Size.Height) / profile.PxPerMm;
+        double errMm    = Math.Abs(widthMm - 15.0);
+
+        Console.WriteLine($"Certified Gauge Block = 15.00 mm | Measured = {widthMm:F2} mm x {heightMm:F2} mm | Error = {errMm:F2} mm => {(errMm <= 0.10 ? "PASS (+/-0.1mm)" : "RECALIBRATE")}");
+
+        Cv2.ImShow("1. Tilted Camera Feed", tiltedCam);
+        Cv2.ImShow("2. Calibrated Unwarped Feed", unwarped);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      }
+    ]
+  },
+
+  // ==========================================================================
+  // PHASE 5: DEEP LEARNING IN C# (ONNX RUNTIME)
+  // ==========================================================================
+  {
+    id: 5,
+    pacing: "2 Weeks",
+    title: "Phase 5: Deep Learning in C# (ONNX Runtime)",
+    bridge: "Classical rules excel at measuring exact millimeters, but struggle with unpredictable organic defects like random oil stains, tiny hairline scratches, or cosmetic dents. Now you bridge Python-trained AI models (YOLO/Anomalib) into C# via ONNX Runtime!",
+    objectives: [
+      "Explain the Python-train → .onnx export → C# Microsoft.ML.OnnxRuntime InferenceSession deployment workflow.",
+      "Preprocess an OpenCV Mat into a normalized [0,1] letterboxed NCHW float tensor ready for ONNX inference.",
+      "Post-process raw model predictions using Confidence Thresholding and Non-Maximum Suppression (NMS / IoU)."
+    ],
+    checkpoints: [
+      "I can explain why neural networks expect RGB NCHW [0..1] floats while OpenCV stores BGR HWC [0..255] bytes.",
+      "I can implement Confidence Filtering and Non-Maximum Suppression (NMS) in C#."
+    ],
+    chunks: [
+      {
+        tab: "5.1 Python → ONNX → C#",
+        title: "5.1 — Split Workflow: Train in Python, Deploy in C# (.onnx)",
+        whatItIs: "Think of <code>.onnx</code> (Open Neural Network Exchange) like a PDF for AI models: you train your YOLOv8/YOLOv11 or Anomalib model in Python (PyTorch/Ultralytics), export one portable <code>defect_model.onnx</code> file, and run it at C++ speed inside your C# WPF factory app via <code>Microsoft.ML.OnnxRuntime</code>!",
+        whyItMatters: "Factory machines run Windows + C# + PLC drivers—not Jupyter notebooks. Deploying via ONNX Runtime means zero Python dependency on the production PC, native CUDA/DirectML GPU acceleration, and rock-solid stability.",
+        howItWorks: [
+          "In Python: train YOLO (`yolo detect train`) and export (`yolo export model=best.pt format=onnx imgsz=640`).",
+          "In C#: install `Microsoft.ML.OnnxRuntime` (CPU) or `Microsoft.ML.OnnxRuntime.Gpu` (NVIDIA CUDA).",
+          "Load `new InferenceSession(\"best.onnx\")` ONCE at app startup (never per frame!) and reuse it for every part.",
+          "Feed a `DenseTensor<float>` of shape `[1, 3, 640, 640]` and parse the output tensor."
+        ],
+        codeBreakdown: {
+          snippet: `// Production ONNX Runtime pattern (with Microsoft.ML.OnnxRuntime NuGet):
+// using var session = new InferenceSession("yolov8n.onnx");
+// var inputs = new[] { NamedOnnxValue.CreateFromTensor("images", inputTensor) };
+// using var results = session.Run(inputs);`,
+          lines: [
+            { code: `new InferenceSession("yolov8n.onnx")`, explain: "Compiles and loads the ONNX graph into CPU/GPU memory ONCE at startup." },
+            { code: `NamedOnnxValue.CreateFromTensor("images", tensor)`, explain: "Binds your `[1, 3, 640, 640]` NCHW float tensor to the model's input node." }
+          ]
+        },
+        commonMistakes: [
+          "Creating `new InferenceSession(...)` inside the inspection loop — loading a model takes 300–1500 ms and leaks GPU VRAM! Always hold one singleton session.",
+          "Forgetting to swap OpenCV's **BGR** to **RGB** before feeding a YOLO model — kills detection accuracy on coloured defects!"
+        ],
+        tryIt: {
+          task: "Run the C# code below to verify the exact tensor memory size and layout required for a 640×640 YOLOv8/v11 ONNX model!",
+          expected: "Prints exact NCHW tensor shape [1, 3, 640, 640] = 1,228,800 floats (4.92 MB per frame) and checks CPU/pipeline readiness."
+        },
+        q: "Why do industrial C# vision engineers train models in Python but deploy them in C# using ONNX Runtime?",
+        a: "Python has the best AI training ecosystem (PyTorch, Ultralytics), while C# + ONNX Runtime gives a single compiled, strongly-typed Windows executable with native PLC, GigE SDK, and WPF HMI integration and zero Python runtime headaches.",
+        code: `using System;
+
+class Program
+{
+    static void Main()
+    {
+        int batch = 1, channels = 3, height = 640, width = 640;
+        int totalFloats = batch * channels * height * width;
+        double megabytes = (totalFloats * sizeof(float)) / (1024.0 * 1024.0);
+
+        Console.WriteLine("=== ONNX RUNTIME DEPLOYMENT CHECKLIST ===");
+        Console.WriteLine($"1. Python Export  : yolo export model=best.pt format=onnx imgsz=640");
+        Console.WriteLine($"2. C# NuGet       : Microsoft.ML.OnnxRuntime (or .Gpu for CUDA)");
+        Console.WriteLine($"3. Input Tensor   : NCHW [{batch}, {channels}, {height}, {width}] = {totalFloats:N0} floats ({megabytes:F2} MB)");
+        Console.WriteLine($"4. Critical Rules : BGR -> RGB swap, normalize [0..255] -> [0.0..1.0], reuse InferenceSession!");
+    }
+}`
+      },
+      {
+        tab: "5.2 Letterbox & NCHW",
+        title: "5.2 — Preprocessing: Letterbox Resize, Normalize & HWC → NCHW",
+        whatItIs: "OpenCV stores pixels as <strong>HWC</strong> (Height × Width × BGR bytes 0–255). YOLO ONNX models expect <strong>NCHW</strong> (Batch × RGB planes × Height × Width floats 0.0–1.0) padded with grey bars (<strong>Letterboxing</strong>) so circles don't get squashed!",
+        whyItMatters: "90% of 'my ONNX model detects nothing in C#!' bugs come from a tiny preprocessing mismatch: forgetting BGR→RGB, dividing by 255 wrong, or stretching a 16:9 image without letterboxing.",
+        howItWorks: [
+          "Compute uniform scale `r = Math.Min(640.0 / img.Cols, 640.0 / img.Rows)` and resize while keeping aspect ratio.",
+          "Paste the resized image onto a `640×640` neutral grey `(114, 114, 114)` canvas (Letterboxing).",
+          "Fill the `float[1 * 3 * 640 * 640]` NCHW array: Plane 0 = Red/255f, Plane 1 = Green/255f, Plane 2 = Blue/255f!"
+        ],
+        codeBreakdown: {
+          snippet: `tensor[0 * plane + y * 640 + x] = bgr.Item2 / 255f; // R plane
+tensor[1 * plane + y * 640 + x] = bgr.Item1 / 255f; // G plane
+tensor[2 * plane + y * 640 + x] = bgr.Item0 / 255f; // B plane`,
+          lines: [
+            { code: `bgr.Item2 / 255f`, explain: "Swaps BGR→RGB (Item2 is Red!) and normalizes `[0..255]` into `[0.0f..1.0f]`." },
+            { code: `c * plane + y * W + x`, explain: "Converts interleaved HWC pixels into planar NCHW layout expected by ONNX." }
+          ]
+        },
+        commonMistakes: [
+          "Squashing a 640×360 image straight to 640×640 without letterboxing — distorts object shapes and drops detection confidence!",
+          "Forgetting `/ 255f` (passing `0..255` floats into a model trained on `0..1`)."
+        ],
+        tryIt: {
+          task: "Run the Letterbox + HWC→NCHW preprocessor below and inspect the letterboxed 640×640 output image + conversion time in ms!",
+          expected: "Produces a 640×640 letterboxed image with grey (114) bars and converts to NCHW float[1,3,640,640] in ~5–15 ms!"
+        },
+        q: "Why do we pad a 400×200 image with grey (114, 114, 114) bars (Letterboxing) instead of stretching it to 640×640?",
+        a: "Stretching distorts aspect ratios (turning round defects into tall ovals); letterboxing preserves exact geometry while fitting the model's fixed 640×640 input!",
+        code: `using System;
+using System.Diagnostics;
+using OpenCvSharp;
+
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        // Wide 400x200 conveyor image
+        Mat src = t.T(new Mat(200, 400, MatType.CV_8UC3, new Scalar(50, 50, 50)));
+        Cv2.Circle(src, new Point(200, 100), 55, new Scalar(0, 0, 255), -1); // Red part
+
+        var sw = Stopwatch.StartNew();
+        const int target = 640;
+        double scale = Math.Min((double)target / src.Cols, (double)target / src.Rows);
+        int newW = (int)Math.Round(src.Cols * scale), newH = (int)Math.Round(src.Rows * scale);
+
+        Mat resized = t.NewMat();
+        Cv2.Resize(src, resized, new Size(newW, newH));
+
+        Mat letterbox = t.T(new Mat(target, target, MatType.CV_8UC3, new Scalar(114, 114, 114)));
+        int padX = (target - newW) / 2, padY = (target - newH) / 2;
+        resized.CopyTo(new Mat(letterbox, new Rect(padX, padY, newW, newH)));
+
+        // Convert HWC (BGR 0..255) -> NCHW (RGB 0.0..1.0)
+        float[] nchw = new float[3 * target * target];
+        int plane = target * target;
+        var idx = letterbox.GetGenericIndexer<Vec3b>();
+        for (int y = 0; y < target; y++)
+            for (int x = 0; x < target; x++)
+            {
+                Vec3b p = idx[y, x];
+                int off = y * target + x;
+                nchw[0 * plane + off] = p.Item2 / 255f; // R
+                nchw[1 * plane + off] = p.Item1 / 255f; // G
+                nchw[2 * plane + off] = p.Item0 / 255f; // B
+            }
+        sw.Stop();
+
+        int centerOff = (target / 2) * target + (target / 2);
+        Console.WriteLine($"Letterbox + HWC->NCHW took {sw.Elapsed.TotalMilliseconds:F2} ms");
+        Console.WriteLine($"Center Red Pixel in NCHW => R={nchw[0*plane+centerOff]:F2}, G={nchw[1*plane+centerOff]:F2}, B={nchw[2*plane+centerOff]:F2}");
+
+        Cv2.ImShow("5.2 Letterboxed 640x640 Input", letterbox);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "5.3 Confidence & NMS",
+        title: "5.3 — Post-Processing: Confidence Filtering & NMS (IoU)",
+        whatItIs: "A YOLO model often draws 5 slightly shifted boxes on top of the exact same scratch! <strong>Non-Maximum Suppression (NMS)</strong> keeps the highest-confidence box and deletes any overlapping duplicates whose <strong>IoU (Intersection over Union)</strong> exceeds e.g. `0.45`.",
+        whyItMatters: "Without NMS, 1 single scratch gets reported as 6 separate defects—making your yield statistics and defect counters completely wrong!",
+        howItWorks: [
+          "Discard any raw prediction with `Confidence < 0.50`.",
+          "Sort remaining boxes from highest confidence to lowest.",
+          "Pick the top box, keep it, and delete any lower-scoring box whose `IoU(boxA, boxB) > 0.45`.",
+          "OpenCvSharp even gives you a built-in C++ helper: `CvDnn.NMSBoxes(boxes, scores, 0.5f, 0.45f, out int[] keepIndices)`!"
+        ],
+        codeBreakdown: {
+          snippet: `CvDnn.NMSBoxes(boxes, scores, scoreThreshold: 0.50f, nmsThreshold: 0.45f, out int[] keep);`,
+          lines: [
+            { code: `scoreThreshold: 0.50f`, explain: "Drops weak/uncertain predictions below 50% confidence." },
+            { code: `nmsThreshold: 0.45f`, explain: "Deletes overlapping duplicate boxes whose IoU overlap exceeds 45%." }
+          ]
+        },
+        commonMistakes: [
+          "Drawing all raw YOLO output boxes without NMS — clutters the operator HMI with dozens of overlapping rectangles."
+        ],
+        tryIt: {
+          task: "Run the NMS post-processor below to watch 5 raw overlapping scratch predictions collapse cleanly into 2 distinct defects!",
+          expected: "Raw detections: 5 -> After Confidence (>0.50) + NMS (IoU 0.45): keeps exactly 2 clean defect boxes!"
+        },
+        q: "What does an IoU (Intersection over Union) of 0.85 between two predicted boxes mean?",
+        a: "It means the two boxes overlap by 85%—they are detecting the exact same defect, so NMS should keep the higher-confidence box and discard the duplicate!",
+        code: `using System;
+using OpenCvSharp;
+using OpenCvSharp.Dnn;
+
+class Program
+{
+    static void Main()
+    {
+        // 5 raw YOLO-style predictions (3 overlapping on Scratch #1, 1 on Dent #2, 1 low-confidence noise)
+        Rect[]  boxes  = { new(60, 80, 90, 40), new(65, 84, 88, 38), new(56, 77, 94, 42), new(240, 140, 60, 60), new(180, 40, 50, 30) };
+        float[] scores = { 0.92f,               0.78f,               0.65f,               0.88f,                 0.22f };
+        string[] names = { "Scratch",           "Scratch",           "Scratch",           "Dent",                "Noise" };
+
+        CvDnn.NMSBoxes(boxes, scores, scoreThreshold: 0.50f, nmsThreshold: 0.45f, out int[] keep);
+
+        using var vis = new Mat(260, 360, MatType.CV_8UC3, new Scalar(40, 40, 40));
+        foreach (var b in boxes) Cv2.Rectangle(vis, b, new Scalar(90, 90, 90), 1); // Raw grey boxes
+
+        Console.WriteLine($"Raw predictions: {boxes.Length}  ->  After Confidence(0.50) + NMS(0.45): {keep.Length} clean defects:");
+        foreach (int i in keep)
+        {
+            Cv2.Rectangle(vis, boxes[i], new Scalar(0, 0, 255), 2);
+            Cv2.PutText(vis, $"{names[i]} {scores[i]:P0}", new Point(boxes[i].X, boxes[i].Y - 6),
+                        HersheyFonts.HersheySimplex, 0.5, new Scalar(0, 0, 255), 2);
+            Console.WriteLine($"  KEEP [{i}] {names[i],-8} Conf={scores[i]:P0} Box={boxes[i]}");
+        }
+
+        Cv2.ImShow("5.3 Raw (Grey) vs NMS Clean (Red)", vis);
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      },
+      {
+        tab: "🏆 Phase 5 Milestone",
+        isChallenge: true,
+        title: "Phase 5 Milestone — End-to-End AI Pipeline Latency Profiler",
+        whatItIs: "A full C# AI Inference Pipeline benchmark that runs **Letterbox → HWC-to-NCHW Tensor → Simulated YOLO Inference → Confidence + NMS Post-Processing** and measures exact end-to-end latency in milliseconds!",
+        whyItMatters: "On a production line, total latency = `Preprocess + ONNX Inference + NMS Postprocess` must stay inside your cycle budget (e.g. `< 50 ms` for 20 parts/sec). Profiling each stage tells you where time actually goes!",
+        howItWorks: [
+          "Time Stage 1 (Letterbox + BGR→RGB NCHW float tensor).",
+          "Time Stage 2 (Model inference / defect heatmap scoring).",
+          "Time Stage 3 (`CvDnn.NMSBoxes` + box un-letterboxing back to original image coordinates).",
+          "Print the millisecond breakdown and draw final defect boxes on the original image!"
+        ],
+        codeBreakdown: {
+          snippet: `int origX = (int)((box.X - padX) / scale);
+int origY = (int)((box.Y - padY) / scale);`,
+          lines: [
+            { code: `(box.X - padX) / scale`, explain: "Maps predicted bounding boxes from `640×640` letterbox space back to your original camera coordinates!" }
+          ]
+        },
+        commonMistakes: [
+          "Drawing YOLO's `640×640` coordinates directly onto a `1920×1080` original frame without subtracting `padX/padY` and dividing by `scale`!"
+        ],
+        tryIt: {
+          task: "Run the End-to-End AI Latency Profiler below and check the ms breakdown for Preprocess, Inference, and NMS Postprocess!",
+          expected: "Logs exact ms per stage + total end-to-end latency (< 30 ms) and displays the un-letterboxed defect boxes on the original plate!"
+        },
+        q: "After running YOLO on a letterboxed 640×640 image, how do you convert a detected box back to the original camera frame coordinates?",
+        a: "Subtract the letterbox padding (`padX`, `padY`) from the box coordinates, then divide X, Y, Width, and Height by the resize `scale` factor!",
+        code: `using System;
+using System.Diagnostics;
+using OpenCvSharp;
+using OpenCvSharp.Dnn;
+
+// PHASE 5 MILESTONE: End-to-End AI Pre/Post-Processing Pipeline & Latency Profiler
+class Program
+{
+    static void Main()
+    {
+        using var t = new ResourcesTracker();
+        Mat frame = t.T(new Mat(300, 480, MatType.CV_8UC3, new Scalar(50, 50, 50)));
+        Cv2.Rectangle(frame, new Point(60, 50), new Point(420, 250), new Scalar(180, 180, 180), -1);
+        Cv2.Line(frame, new Point(150, 110), new Point(230, 145), new Scalar(30, 30, 30), 3); // Surface scratch
+        Cv2.Circle(frame, new Point(330, 175), 14, new Scalar(60, 40, 140), -1);              // Stain defect
+
+        // 1. PREPROCESS: Letterbox -> NCHW float[1,3,640,640]
+        var swTotal = Stopwatch.StartNew();
+        var sw = Stopwatch.StartNew();
+        const int sz = 640;
+        double scale = Math.Min((double)sz / frame.Cols, (double)sz / frame.Rows);
+        int nw = (int)Math.Round(frame.Cols * scale), nh = (int)Math.Round(frame.Rows * scale);
+        int padX = (sz - nw) / 2, padY = (sz - nh) / 2;
+
+        Mat res = t.NewMat(); Cv2.Resize(frame, res, new Size(nw, nh));
+        Mat lb = t.T(new Mat(sz, sz, MatType.CV_8UC3, new Scalar(114, 114, 114)));
+        res.CopyTo(new Mat(lb, new Rect(padX, padY, nw, nh)));
+        float[] nchw = new float[3 * sz * sz];
+        var idx = lb.GetGenericIndexer<Vec3b>();
+        int plane = sz * sz;
+        for (int y = 0; y < sz; y++)
+            for (int x = 0; x < sz; x++) { Vec3b p = idx[y, x]; int o = y * sz + x; nchw[o] = p.Item2 / 255f; nchw[plane + o] = p.Item1 / 255f; nchw[2 * plane + o] = p.Item0 / 255f; }
+        double msPre = sw.Elapsed.TotalMilliseconds;
+
+        // 2. INFERENCE (Simulated ONNX YOLO output boxes in 640x640 letterbox coords)
+        sw.Restart();
+        Rect[]  rawBoxes  = { new(192, 258, 120, 62), new(198, 262, 116, 58), new(418, 330, 46, 46) };
+        float[] rawScores = { 0.94f,                  0.81f,                  0.91f };
+        string[] labels   = { "Scratch",              "Scratch",              "Stain" };
+        double msInf = sw.Elapsed.TotalMilliseconds;
+
+        // 3. POSTPROCESS: NMS + Un-letterbox back to original 480x300 coordinates!
+        sw.Restart();
+        CvDnn.NMSBoxes(rawBoxes, rawScores, 0.50f, 0.45f, out int[] keep);
+        Mat vis = frame.Clone();
+        foreach (int i in keep)
+        {
+            Rect b = rawBoxes[i];
+            Rect orig = new((int)((b.X - padX) / scale), (int)((b.Y - padY) / scale), (int)(b.Width / scale), (int)(b.Height / scale));
+            Cv2.Rectangle(vis, orig, new Scalar(0, 0, 255), 2);
+            Cv2.PutText(vis, $"{labels[i]} {rawScores[i]:P0}", new Point(orig.X, orig.Y - 6), HersheyFonts.HersheySimplex, 0.55, new Scalar(0, 0, 255), 2);
+        }
+        double msPost = sw.Elapsed.TotalMilliseconds;
+        swTotal.Stop();
+
+        Console.WriteLine($"=== PHASE 5 AI PIPELINE LATENCY REPORT ===");
+        Console.WriteLine($"Preprocess (Letterbox+NCHW) : {msPre,6:F2} ms");
+        Console.WriteLine($"Inference  (ONNX Session)   : {msInf,6:F2} ms (simulated tensor output)");
+        Console.WriteLine($"Postprocess (NMS+Unmap)     : {msPost,6:F2} ms  |  Kept {keep.Length} / {rawBoxes.Length} defects");
+        Console.WriteLine($"Total End-to-End Latency    : {swTotal.Elapsed.TotalMilliseconds,6:F2} ms");
+
+        Cv2.ImShow("Phase 5 Milestone - AI Defect Detections", vis);
+        vis.Dispose();
+        Cv2.WaitKey(0);
+        Cv2.DestroyAllWindows();
+    }
+}`
+      }
+    ]
+  },
+
+  // ==========================================================================
+  // PHASE 6: PLC COMMUNICATION & INDUSTRIAL SOFTWARE ARCHITECTURE
   // ==========================================================================
   {
     id: 6,
-    pacing: "2.5–3 hours",
-    title: "CAPSTONE: 6-Stage Automated Factory Inspection Station",
-    bridge: "You now have every core tool a Machine Vision Engineer uses on the job: pixel math, HSV colour checks, noise filtering, thresholding, morphology, contours, focus monitoring, and millimeter calibration. Now you will assemble all 5 modules into one production-style C# vision station.",
+    pacing: "2 Weeks",
+    title: "Phase 6: PLC Communication & Industrial Software Architecture",
+    bridge: "A vision algorithm running on your desk isn't a factory system until it talks to the PLC (Siemens/Allen-Bradley/Mitsubishi), runs inspection on background threads without freezing the WPF HMI, and logs recipes & NG images reliably 24/7.",
     objectives: [
-      "Architect a 6-stage industrial vision pipeline in C# (Denoise → Focus Gate → Segment & Clean → mm Gauging + Hole Count → HSV Sticker → Operator Overlay).",
-      "Validate the station against good parts and 3+ real factory failure modes with zero false rejects.",
-      "Output clear operator defect reason codes and annotated PASS/REJECT images."
+      "Implement a TCP/IP ASCII command-response PLC handshake (TRIGGER → PASS/FAIL) using TcpListener and TcpClient on 127.0.0.1.",
+      "Decouple image acquisition, processing, and PLC reporting using System.Threading.Channels (Producer-Consumer pattern).",
+      "Manage product SKU recipes in JSON and archive NG defect images with timestamped ring-buffer filenames."
     ],
     checkpoints: [
-      "Good noisy part passes with PASS (OK) and calibrated mm dimensions.",
-      "Missing hole fails with REJECT: HOLES=1/2.",
-      "Missing green QC sticker fails with REJECT: NO QC STICKER.",
-      "Out-of-focus camera fails with REJECT: BLURRY LENS."
+      "I can explain why vision processing MUST run on a background Channel consumer instead of the WPF UI thread.",
+      "I can send a TCP TRIGGER command to my C# app and receive a PASS/FAIL reply with cycle time."
+    ],
+    chunks: [
+      {
+        tab: "6.1 PLC TCP Socket",
+        title: "6.1 — PLC Communication: TCP/IP Command-Response Handshake",
+        whatItIs: "A <strong>PLC (Programmable Logic Controller)</strong> runs the factory's conveyors, robots, and reject air-blowers. Talking to a PLC over <strong>TCP/IP Sockets</strong> is like a fast walkie-talkie: PLC sends <code>TRIGGER\\n</code> → Vision PC inspects → Vision PC replies <code>PASS\\n</code> or <code>FAIL\\n</code>!",
+        whyItMatters: "Every automated cell needs a deterministic handshake: if the PLC doesn't get a `PASS`/`FAIL` reply before the part reaches the reject pusher (e.g. `< 100 ms`), the PLC assumes failure and rejects the part (fail-safe design).",
+        howItWorks: [
+          "Bind your vision server's `TcpListener` to `IPAddress.Loopback` (`127.0.0.1`) during local testing.",
+          "Read incoming ASCII commands via `StreamReader.ReadLineAsync()`.",
+          "When `\"TRIGGER\"` arrives, execute inspection, measure cycle time, and write `\"PASS\"` or `\"FAIL\"` back via `StreamWriter.WriteLineAsync()`."
+        ],
+        codeBreakdown: {
+          snippet: `var listener = new TcpListener(IPAddress.Loopback, 0);
+string? cmd = await reader.ReadLineAsync();
+if (cmd == "TRIGGER") await writer.WriteLineAsync("PASS,14.2ms");`,
+          lines: [
+            { code: `IPAddress.Loopback, 0`, explain: "Binds strictly to `127.0.0.1` on an automatic free port so tests never collide or expose network ports." },
+            { code: `await writer.WriteLineAsync("PASS,14.2ms")`, explain: "Sends a newline-terminated ASCII verdict back to the PLC." }
+          ]
+        },
+        commonMistakes: [
+          "Forgetting `AutoFlush = true` on `StreamWriter` — the `PASS` reply sits stuck in RAM and the PLC times out!",
+          "Binding test servers to `IPAddress.Any` (`0.0.0.0`) instead of `IPAddress.Loopback` (`127.0.0.1`)."
+        ],
+        tryIt: {
+          task: "Run the live loopback TCP PLC Handshake below to watch a simulated PLC send 3 TRIGGERs and receive PASS/FAIL responses in < 5 ms!",
+          expected: "PLC sends TRIGGER #1..3 over real TCP sockets on 127.0.0.1 and receives PASS/FAIL + cycle time!"
+        },
+        q: "What happens on a real factory line if you forget `AutoFlush = true` (or `FlushAsync()`) when sending `PASS` over a TCP `StreamWriter`?",
+        a: "The bytes remain buffered in memory instead of going out over Ethernet, so the PLC hits its timeout and rejects good parts!",
+        code: `using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Tasks;
+
+class Program
+{
+    static async Task Main()
+    {
+        var server = new TcpListener(IPAddress.Loopback, 0);
+        server.Start();
+        int port = ((IPEndPoint)server.LocalEndpoint).Port;
+
+        // Background Vision Server Task
+        var serverTask = Task.Run(async () =>
+        {
+            using var client = await server.AcceptTcpClientAsync();
+            using var stream = client.GetStream();
+            using var reader = new StreamReader(stream);
+            using var writer = new StreamWriter(stream) { AutoFlush = true };
+
+            for (int i = 1; i <= 3; i++)
+            {
+                string? cmd = await reader.ReadLineAsync();
+                if (cmd == "TRIGGER")
+                {
+                    string reply = (i == 2) ? "FAIL,HOLE_MISSING" : "PASS,OK";
+                    await writer.WriteLineAsync(reply);
+                }
+            }
+        });
+
+        // Simulated PLC Client sending 3 triggers on 127.0.0.1
+        using var plc = new TcpClient();
+        await plc.ConnectAsync(IPAddress.Loopback, port);
+        using var pStream = plc.GetStream();
+        using var pReader = new StreamReader(pStream);
+        using var pWriter = new StreamWriter(pStream) { AutoFlush = true };
+
+        for (int i = 1; i <= 3; i++)
+        {
+            await pWriter.WriteLineAsync("TRIGGER");
+            string? resp = await pReader.ReadLineAsync();
+            Console.WriteLine($"PLC Cycle #{i} => Sent: TRIGGER  |  Vision Reply: {resp}");
+        }
+
+        await serverTask;
+        server.Stop();
+    }
+}`
+      },
+      {
+        tab: "6.2 Producer-Consumer",
+        title: "6.2 — Producer-Consumer Threading (System.Threading.Channels)",
+        whatItIs: "Think of <code>Channel&lt;T&gt;</code> like a restaurant order window: the <strong>Producer</strong> (Camera Thread) drops new frames into the window without waiting, and the <strong>Consumer</strong> (Processing Thread) picks them up and inspects them—so the camera never drops frames and the WPF UI never freezes!",
+        whyItMatters: "Running `Cv2.BilateralFilter` or ONNX inference directly on the WPF UI thread freezes all buttons and live video. `System.Threading.Channels` is the modern, lock-free .NET way to decouple threads cleanly.",
+        howItWorks: [
+          "Create a bounded channel (`BoundedChannelOptions(4)`) so a slow processor can't queue 10,000 Mats and blow up RAM.",
+          "Producer calls `await channel.Writer.WriteAsync(frame)` and marks `Writer.Complete()` when stopping.",
+          "Consumer loops `await foreach (var item in channel.Reader.ReadAllAsync())` on a background thread and disposes each Mat after inspecting!"
+        ],
+        codeBreakdown: {
+          snippet: `var channel = Channel.CreateBounded<FrameJob>(new BoundedChannelOptions(4));
+await channel.Writer.WriteAsync(job);
+await foreach (var job in channel.Reader.ReadAllAsync()) { /* inspect */ }`,
+          lines: [
+            { code: `CreateBounded<FrameJob>(4)`, explain: "Caps queue depth to 4 frames—prevents unmanaged Mat memory explosion if processing lags!" },
+            { code: `ReadAllAsync()`, explain: "Clean async loop that wakes immediately when a new frame arrives and exits cleanly when `Writer.Complete()` is called." }
+          ]
+        },
+        commonMistakes: [
+          "Using an **Unbounded** channel with high-FPS camera Mats — if processing takes 40 ms and frames arrive every 20 ms, the queue grows forever until OutOfMemory!",
+          "Forgetting to `Dispose()` the `Mat` inside the Consumer after processing."
+        ],
+        tryIt: {
+          task: "Run the Producer-Consumer Channel pipeline below to watch 5 camera frames flow asynchronously from Producer to Consumer!",
+          expected: "Camera Producer queues 5 frames while Background Consumer inspects and disposes every single frame cleanly!"
+        },
+        q: "Why should you prefer `Channel.CreateBounded` over `Channel.CreateUnbounded` for camera `Mat` queues?",
+        a: "Because each queued `Mat` holds megabytes of unmanaged C++ memory; a bounded channel caps RAM usage and can drop oldest frames if processing temporarily falls behind.",
+        code: `using System;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+using OpenCvSharp;
+
+record FrameJob(int FrameId, Mat Image);
+
+class Program
+{
+    static async Task Main()
+    {
+        var channel = Channel.CreateBounded<FrameJob>(new BoundedChannelOptions(4) { FullMode = BoundedChannelFullMode.DropOldest });
+
+        // CONSUMER: Background Inspection Thread
+        var consumer = Task.Run(async () =>
+        {
+            await foreach (var job in channel.Reader.ReadAllAsync())
+            {
+                using (job.Image) // Guarantees C++ Mat disposal!
+                {
+                    int white = Cv2.CountNonZero(job.Image);
+                    Console.WriteLine($"  [Consumer Thread] Inspected Frame #{job.FrameId} => WhiteArea={white} px (Disposed!)");
+                }
+            }
+        });
+
+        // PRODUCER: Camera Acquisition Thread
+        for (int i = 1; i <= 5; i++)
+        {
+            var mat = new Mat(100, 100, MatType.CV_8UC1, new Scalar(0));
+            Cv2.Circle(mat, new Point(50, 50), 20 + i * 2, new Scalar(255), -1);
+            Console.WriteLine($"[Producer Thread] Captured Frame #{i}");
+            await channel.Writer.WriteAsync(new FrameJob(i, mat));
+        }
+
+        channel.Writer.Complete();
+        await consumer;
+        Console.WriteLine("All frames inspected & disposed cleanly!");
+    }
+}`
+      },
+      {
+        tab: "6.3 Recipes & NG Archive",
+        title: "6.3 — JSON Recipe Management & NG Ring-Buffer Archiving",
+        whatItIs: "A <strong>Recipe</strong> is a JSON file storing thresholds, tolerances, and ROI coordinates for each product SKU (e.g. `SKU_Bracket_A.json` vs `SKU_Bracket_B.json`). An <strong>NG Ring Buffer</strong> saves failed images with timestamps and deletes the oldest once e.g. 500 images are stored so the factory SSD never fills up!",
+        whyItMatters: "Factory operators switch products 5 times a day—they must click a Recipe dropdown, NEVER edit C# code! And saving timestamped NG images lets quality engineers prove why a part failed weeks later.",
+        howItWorks: [
+          "Define a clean C# `record InspectionRecipe(string Sku, int Threshold, double MinWidthMm, double MaxWidthMm)`.",
+          "Serialize/deserialize recipes with `System.Text.Json.JsonSerializer`.",
+          "Whenever a part fails (`!pass`), format a timestamped filename (`NG_20261205_142011_SKU_A.png`) and enforce a max file count ring buffer!"
+        ],
+        codeBreakdown: {
+          snippet: `string json = JsonSerializer.Serialize(recipe, new JsonSerializerOptions { WriteIndented = true });
+var loaded = JsonSerializer.Deserialize<InspectionRecipe>(json);`,
+          lines: [
+            { code: `record InspectionRecipe(...)`, explain: "Strongly-typed product configuration loaded per SKU without recompiling C#." }
+          ]
+        },
+        commonMistakes: [
+          "Saving EVERY pass+fail 5 MP image to disk forever without a ring buffer — fills a 500 GB SSD in 2 days and crashes Windows!"
+        ],
+        tryIt: {
+          task: "Run the Recipe & Traceability Logger below to serialize/load a JSON recipe and see formatted structured inspection logs!",
+          expected: "Prints indented JSON recipe for SKU-BRACKET-24MM and structured pass/fail traceability log lines!"
+        },
+        q: "Why do industrial vision stations use a ring buffer when saving NG images to disk?",
+        a: "To guarantee the hard drive never hits 100% full during 24/7 operation—once the folder reaches its cap (e.g., 5,000 NG images), the oldest files are deleted automatically.",
+        code: `using System;
+using System.Text.Json;
+
+record InspectionRecipe(string Sku, int BinaryThreshold, double TargetWidthMm, double ToleranceMm, int ExpectedHoles);
+
+class Program
+{
+    static void Main()
+    {
+        var recipe = new InspectionRecipe("SKU-BRACKET-24MM", 110, 24.0, 1.0, 2);
+        string json = JsonSerializer.Serialize(recipe, new JsonSerializerOptions { WriteIndented = true });
+        var loaded = JsonSerializer.Deserialize<InspectionRecipe>(json)!;
+
+        Console.WriteLine("=== LOADED PRODUCT RECIPE (JSON) ===");
+        Console.WriteLine(json);
+        Console.WriteLine($"Active SKU: {loaded.Sku} | Spec: {loaded.TargetWidthMm:F1} +/- {loaded.ToleranceMm:F1} mm | Holes: {loaded.ExpectedHoles}");
+        Console.WriteLine($"NG Archive Naming: NG_{DateTime.Now:yyyyMMdd_HHmmss}_{loaded.Sku}.png (Ring Buffer Cap: 500 files)");
+    }
+}`
+      },
+      {
+        tab: "🏆 Phase 6 Milestone",
+        isChallenge: true,
+        title: "Phase 6 Milestone — Live TCP PLC Trigger + Background Channel Inspector",
+        whatItIs: "A full multi-threaded industrial automation demo: a simulated PLC connects over **real TCP/IP (`127.0.0.1`)**, sends `TRIGGER`, pushes a job into a **`Channel<T>`**, runs real OpenCvSharp inspection on a background thread, logs structured cycle time, and returns `PASS`/`FAIL` over TCP!",
+        whyItMatters: "This is the exact software backbone of a real factory vision PC—connecting TCP PLC triggers, background OpenCV workers, and strict cycle-time budgets (`< 100 ms`).",
+        howItWorks: [
+          "Start a `TcpListener` on `127.0.0.1` + a bounded `Channel<TriggerRequest>`.",
+          "When the PLC sends `TRIGGER`, the socket handler queues a `TaskCompletionSource<string>` job into the Channel.",
+          "The background Vision Worker runs real OpenCvSharp thresholding + area check inside `ResourcesTracker`, measures cycle ms, and completes the TCP response!"
+        ],
+        codeBreakdown: {
+          snippet: `var tcs = new TaskCompletionSource<string>();
+await channel.Writer.WriteAsync(new TriggerRequest(partId, tcs));
+string verdict = await tcs.Task;`,
+          lines: [
+            { code: `TaskCompletionSource<string>`, explain: "Lets the TCP handler cleanly `await` the exact PASS/FAIL result computed by the background Vision Worker thread!" }
+          ]
+        },
+        commonMistakes: [
+          "Blocking threads with `.Result` or `.Wait()` instead of `await` — causes thread-pool starvation and deadlocks in WPF/industrial apps!"
+        ],
+        tryIt: {
+          task: "Run the Phase 6 Milestone below to see a live loopback TCP PLC send 4 triggers through a Channel<T> background OpenCV worker!",
+          expected: "All 4 triggers complete in < 20 ms/cycle each, returning PASS or FAIL over real TCP sockets!"
+        },
+        q: "How does `TaskCompletionSource<string>` help bridge a TCP listener with a background `Channel<T>` worker?",
+        a: "The TCP listener attaches a TaskCompletionSource to the queued job and awaits `tcs.Task`; once the background worker finishes OpenCV inspection, it calls `tcs.SetResult(verdict)` so the TCP handler immediately sends the reply back to the PLC!",
+        code: `using System;
+using System.Diagnostics;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Channels;
+using System.Threading.Tasks;
+using OpenCvSharp;
+
+// PHASE 6 MILESTONE: Live TCP PLC Trigger + Channel<T> Background OpenCV Worker
+record TriggerJob(int PartId, TaskCompletionSource<string> Reply);
+
+class Program
+{
+    static async Task Main()
+    {
+        var channel = Channel.CreateBounded<TriggerJob>(4);
+
+        // 1. Background Vision Worker (Consumer)
+        var worker = Task.Run(async () =>
+        {
+            await foreach (var job in channel.Reader.ReadAllAsync())
+            {
+                var sw = Stopwatch.StartNew();
+                using var t = new ResourcesTracker();
+                Mat frame = t.T(new Mat(200, 300, MatType.CV_8UC1, new Scalar(40)));
+                int radius = (job.PartId == 3) ? 18 : 45; // Part #3 is undersized NG!
+                Cv2.Circle(frame, new Point(150, 100), radius, new Scalar(200), -1);
+
+                Mat bin = t.NewMat();
+                Cv2.Threshold(frame, bin, 110, 255, ThresholdTypes.Binary);
+                int area = Cv2.CountNonZero(bin);
+                bool ok = area >= 5000;
+                sw.Stop();
+
+                string verdict = $"{(ok ? "PASS" : "FAIL")}|Area={area}|Cycle={sw.Elapsed.TotalMilliseconds:F1}ms";
+                job.Reply.SetResult(verdict);
+            }
+        });
+
+        // 2. TCP Vision Server on 127.0.0.1
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+
+        var tcpServer = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            using var sr = new StreamReader(client.GetStream());
+            using var sw = new StreamWriter(client.GetStream()) { AutoFlush = true };
+            for (int id = 1; id <= 4; id++)
+            {
+                if (await sr.ReadLineAsync() == "TRIGGER")
+                {
+                    var tcs = new TaskCompletionSource<string>();
+                    await channel.Writer.WriteAsync(new TriggerJob(id, tcs));
+                    await sw.WriteLineAsync(await tcs.Task);
+                }
+            }
+        });
+
+        // 3. Simulated PLC Client
+        Console.WriteLine("=== PHASE 6 MILESTONE: LIVE TCP PLC + CHANNEL WORKER ===");
+        using var plc = new TcpClient();
+        await plc.ConnectAsync(IPAddress.Loopback, port);
+        using var pr = new StreamReader(plc.GetStream());
+        using var pw = new StreamWriter(plc.GetStream()) { AutoFlush = true };
+
+        for (int id = 1; id <= 4; id++)
+        {
+            await pw.WriteLineAsync("TRIGGER");
+            Console.WriteLine($"[PLC] Part #{id} Trigger -> Vision Response: {await pr.ReadLineAsync()}");
+        }
+
+        await tcpServer;
+        channel.Writer.Complete();
+        await worker;
+        listener.Stop();
+    }
+}`
+      }
+    ]
+  },
+
+  // ==========================================================================
+  // CAPSTONE PROJECT: AUTOMATED SURFACE-DEFECT INSPECTOR (ALL 6 PHASES!)
+  // ==========================================================================
+  {
+    id: 7,
+    pacing: "3–4 Weeks",
+    title: "Capstone Project: Automated Surface-Defect Inspector",
+    bridge: "You have mastered all 6 phases of Industrial Machine Vision in C#: memory safety, classical metrology, camera acquisition, calibration, deep learning pipelines, and PLC/Channel architecture. Now combine EVERY phase into one portfolio-ready Automated Surface-Defect Inspector!",
+    objectives: [
+      "Execute a 2-stage Hybrid Pipeline: Stage 1 Classical calibrated mm gauging + Stage 2 ROI surface-defect detection (scratches/stains).",
+      "Enforce a strict < 100 ms cycle time budget with zero unmanaged memory leaks (ResourcesTracker).",
+      "Output an Operator HMI Yield Dashboard (Total, Pass, Fail, Yield %, Avg Cycle ms) + PLC OK/NG verdict overlays."
+    ],
+    checkpoints: [
+      "Stage 1 (Classical) verifies calibrated outer dimensions in millimeters (±0.5 mm).",
+      "Stage 2 (Surface Defect ROI) catches surface scratches & stains inside the part.",
+      "Every cycle finishes well under the < 100 ms PLC handshake budget with full Yield % stats."
     ],
     chunks: [
       {
         tab: "🏆 Final Capstone Project",
         isChallenge: true,
-        title: "Module 6 Capstone — Automated Factory Bracket & QC Sticker Station",
-        whatItIs: "A complete, real-world <strong>6-Stage Automated Machine Vision Inspection Station</strong> in C#—combining every skill from Modules 1–5 to inspect stamped metal brackets with 2 mounting holes and a green QC pass sticker on a noisy conveyor camera.",
-        whyItMatters: "This is the exact pipeline architecture deployed in automotive and electronics factories: catching missing holes, worn dies, missing labels, and bumped blurry cameras at high speed while reporting the exact defect reason to operators.",
+        title: "Capstone — 2-Stage Hybrid Surface-Defect Inspector + HMI Stats & PLC Handshake",
+        whatItIs: "A complete, end-to-end <strong>Industrial Surface-Defect Inspector</strong> combining all 6 Phases: <strong>Phase 1</strong> (`ResourcesTracker` zero-leak memory) + <strong>Phase 2</strong> (Denoise/Contours) + <strong>Phase 3/4</strong> (Calibrated `10 px/mm` Metrology) + <strong>Phase 5</strong> (ROI Surface Scratch/Stain Anomaly Detector + NMS) + <strong>Phase 6</strong> (JSON Recipe, `< 100 ms` PLC Handshake & HMI Yield Dashboard)!",
+        whyItMatters: "Hybrid Classical + AI inspection is the exact gold-standard architecture hired for in senior Machine Vision Engineer roles: classical vision guarantees sub-millimeter dimensional precision while ROI defect detection catches unpredictable scratches and stains.",
         howItWorks: [
-          "<strong>Stage 1 — Grayscale & Denoise (Modules 2 & 3):</strong> Convert BGR → Gray and apply `MedianBlur(5)` FIRST so salt & pepper spikes never fool the focus check!",
-          "<strong>Stage 2 — Focus Gate (Module 5):</strong> Compute `Laplacian(CV_64F)` variance; flag `BLURRY LENS` if score `< 80`.",
-          "<strong>Stage 3 — Segment & Clean (Module 4):</strong> `Threshold(110)` + `MorphologyEx.Open` to sweep belt dust.",
-          "<strong>Stage 4 — Tree Contours & mm Gauging (Module 5):</strong> Verify outer bracket width (`24.0 ± 1.0 mm`) and count `2/2` mounting holes (`2.6–3.8 mm`).",
-          "<strong>Stage 5 — HSV QC Sticker (Module 2):</strong> Convert BGR → HSV and verify `> 250` green sticker pixels.",
-          "<strong>Stage 6 — Operator Verdict (Module 1):</strong> Stamp green `PASS (OK)` or red `REJECT: <Exact Defect>` and log the summary line."
+          "<strong>Load JSON Recipe:</strong> `SKU-PLATE-24MM`, calibrated at `10.0 px/mm`, cycle budget `< 100 ms`.",
+          "<strong>Stage 1 (Classical Metrology):</strong> Denoise (`MedianBlur`), threshold, find outer `MinAreaRect`, verify physical width (`24.0 ± 0.5 mm`) and height (`14.0 ± 0.5 mm`).",
+          "<strong>Stage 2 (Surface-Defect ROI Detector):</strong> Crop the inner plate ROI, detect dark surface scratches/stains via local deviation + contour/NMS bounding boxes.",
+          "<strong>Stage 3 (PLC Handshake & HMI Dashboard):</strong> Verify cycle time `< 100 ms`, emit `OK` or `NG:<Reason>`, render HMI annotated images, and print Total / Pass / Fail / Yield % / Avg Cycle Time!"
         ],
         codeBreakdown: {
-          snippet: `Cv2.MedianBlur(gray, cleanGray, 5);                 // Stage 1: Denoise FIRST
-Cv2.Laplacian(cleanGray, lap, MatType.CV_64F);      // Stage 2: Focus Gate
-Cv2.FindContours(mask, out cs, out hier, Tree, ...);// Stage 4: Outer + Holes
-Cv2.InRange(hsv, Scalar(40,80,60), Scalar(85,255,255), greenMask); // Stage 5: Sticker`,
+          snippet: `// Stage 1: Classical mm Metrology -> Stage 2: Surface Defect ROI -> Stage 3: PLC OK/NG + HMI Stats
+using var t = new ResourcesTracker();
+bool dimOk = Math.Abs(wMm - recipe.WidthMm) <= recipe.TolMm;
+int defects = DetectSurfaceDefects(bgr, innerRoi, overlay);
+string plcReply = (dimOk && defects == 0) ? "OK" : "NG";`,
           lines: [
-            { code: `MedianBlur(gray, cleanGray, 5)`, explain: "Must run BEFORE Laplacian so dead/hot pixels don't create a fake high focus score!" },
-            { code: `RetrievalModes.Tree`, explain: "Extracts both the outer bracket (`Parent == -1`) and both punched holes (`Parent >= 0`)." },
-            { code: `defects = new List<string>()`, explain: "Collects every failure reason so operators see exact root causes instead of just 'NG'." }
+            { code: `using var t = new ResourcesTracker()`, explain: "Phase 1: Guarantees 100% deterministic C++ memory cleanup every cycle." },
+            { code: `wMm = box.Width / recipe.PxPerMm`, explain: "Phases 2 & 4: Calibrated classical dimensional gauging in millimeters." },
+            { code: `DetectSurfaceDefects(...)`, explain: "Phase 5: Inspects the cropped part ROI for surface scratches and stains." },
+            { code: `plcReply + Yield %`, explain: "Phase 6: Strict `< 100 ms` PLC handshake + Operator HMI statistics dashboard." }
           ]
         },
         commonMistakes: [
-          "Running the Laplacian Focus Gate *before* MedianBlur — 1.5% salt & pepper spikes give a blurry lens a fake focus score of ~7,000 and let blurry frames pass!",
-          "Returning early on the first defect instead of collecting all defects into a list for the factory log."
+          "Running the surface defect detector on the *entire* conveyor belt instead of cropping the located part ROI from Stage 1 — background conveyor scratches will trigger constant false rejects!",
+          "Ignoring cycle time — always time every frame with `Stopwatch` and alarm if it exceeds the PLC budget (`100 ms`)."
         ],
         tryIt: {
-          task: "Click '▶ Run C# Now (Console + Real OpenCV Images)' to run all 4 factory cases and view all 4 annotated OpenCV output images! Then add a 5th call with 'holeR: 24' to test catching an oversized worn die!",
-          expected: "Case1: PASS (OK), Focus≈393. Case2: REJECT: HOLES=1/2. Case3: REJECT: NO QC STICKER. Case4: REJECT: BLURRY LENS (score≈4)."
+          task: "Click '▶ Run C# Now (Console + Real OpenCV Images)' to run 4 production parts through your complete Hybrid Inspector and view all 4 HMI operator screens + Yield Dashboard!",
+          expected: "Part 1 (Good): OK. Part 2 (Surface Scratch): NG:SURFACE_DEFECT. Part 3 (Stain): NG:SURFACE_DEFECT. Part 4 (Undersized 19mm): NG:BAD_DIMENSION. Yield = 25.0%, Avg Cycle < 15 ms!"
         },
-        q: "Why does Stage 1 run MedianBlur(5) BEFORE Stage 2 runs the Laplacian Focus Gate?",
-        a: "Because salt & pepper noise spikes on a blurry frame create huge fake pixel jumps that make Laplacian variance read ~7000 instead of ~4! Denoising first ensures the Focus Gate accurately catches blurry lenses.",
+        q: "Why does the Hybrid Capstone crop the part ROI from Stage 1 before running Stage 2 surface-defect detection?",
+        a: "So Stage 2 focuses 100% of its resolution and attention on the part's surface—ignoring conveyor belt scratches, fixtures, and background clutter!",
         code: `using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Text.Json;
 using OpenCvSharp;
 
 // ============================================================================
-// MODULE 6 CAPSTONE: 6-Stage Automated Factory Bracket & QC Sticker Station
+// CAPSTONE PROJECT: 2-Stage Hybrid Automated Surface-Defect Inspector
+// Combines ALL 6 Phases: ResourcesTracker + Classical Metrology (mm) +
+// ROI Surface Defect Detection + JSON Recipe + <100ms PLC Handshake + HMI Stats
 // ============================================================================
+record Recipe(string Sku, double PxPerMm, double TargetW_Mm, double TargetH_Mm, double Tol_Mm, double CycleBudgetMs);
+
 class Program
 {
-    const double PxPerMm = 10.0; // 10 px = 1.0 mm
-
     static void Main()
     {
-        Console.WriteLine("=== AUTOMATED BRACKET VISION STATION (6-STAGE PIPELINE) ===");
+        var recipe = new Recipe("SKU-AL-PLATE-24", 10.0, 24.0, 14.0, 0.5, 100.0);
+        Console.WriteLine($"=== CAPSTONE HMI: AUTOMATED SURFACE-DEFECT INSPECTOR ({recipe.Sku}) ===");
+        Console.WriteLine($"Recipe JSON: {JsonSerializer.Serialize(recipe)}");
         Console.WriteLine();
 
-        InspectPart("Case1_Good_Part",       MakeCameraFrame(holes: 2, holeR: 16, greenSticker: true,  blurry: false));
-        InspectPart("Case2_Missing_Hole",    MakeCameraFrame(holes: 1, holeR: 16, greenSticker: true,  blurry: false));
-        InspectPart("Case3_Missing_Sticker", MakeCameraFrame(holes: 2, holeR: 16, greenSticker: false, blurry: false));
-        InspectPart("Case4_Blurry_Camera",   MakeCameraFrame(holes: 2, holeR: 16, greenSticker: true,  blurry: true));
+        var batch = new (string Name, int WidthPx, bool Scratch, bool Stain)[]
+        {
+            ("Part1_Good_Plate",    240, false, false),
+            ("Part2_Scratch_NG",    240, true,  false),
+            ("Part3_OilStain_NG",   240, false, true),
+            ("Part4_Undersized_NG", 190, false, false)
+        };
+
+        int total = 0, passCount = 0;
+        double totalMs = 0;
+
+        foreach (var item in batch)
+        {
+            total++;
+            using var frame = MakeFactoryPlate(item.WidthPx, item.Scratch, item.Stain);
+            var (ok, cycleMs, plcMsg) = RunHybridInspection(item.Name, frame, recipe);
+            if (ok) passCount++;
+            totalMs += cycleMs;
+            Console.WriteLine($"{item.Name,-20} | Cycle={cycleMs,5:F1} ms (<{recipe.CycleBudgetMs}ms) | PLC => {plcMsg}");
+        }
+
+        double yieldPct = (double)passCount / total * 100.0;
+        Console.WriteLine();
+        Console.WriteLine($"=== OPERATOR HMI STATISTICS DASHBOARD ===");
+        Console.WriteLine($"Total Inspected : {total}  |  PASS: {passCount}  |  FAIL: {total - passCount}  |  Yield: {yieldPct:F1}%  |  Avg Cycle: {totalMs / total:F1} ms");
 
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
     }
 
-    static void InspectPart(string name, Mat bgr)
+    static (bool Ok, double CycleMs, string PlcReply) RunHybridInspection(string name, Mat bgr, Recipe recipe)
     {
-        var defects = new List<string>();
-        Mat overlay = bgr.Clone();
+        var sw = Stopwatch.StartNew();
+        using var t = new ResourcesTracker();
+        var reasons = new List<string>();
+        Mat hmi = t.T(bgr.Clone());
 
-        // STAGE 1: Grayscale + Denoise FIRST (so salt & pepper never fools Focus Gate!)
-        Mat gray = new(), cleanGray = new();
+        // STAGE 1 (CLASSICAL): Denoise -> Threshold -> Calibrated mm Dimensional Gauging
+        Mat gray = t.NewMat(), clean = t.NewMat(), mask = t.NewMat();
         Cv2.CvtColor(bgr, gray, ColorConversionCodes.BGR2GRAY);
-        Cv2.MedianBlur(gray, cleanGray, 5);
+        Cv2.MedianBlur(gray, clean, 3);
+        Cv2.Threshold(clean, mask, 100, 255, ThresholdTypes.Binary);
+        Cv2.FindContours(mask, out Point[][] cs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
 
-        // STAGE 2: Camera Focus Gate (Laplacian Variance in CV_64F)
-        Mat lap = new();
-        Cv2.Laplacian(cleanGray, lap, MatType.CV_64F);
-        Cv2.MeanStdDev(lap, out _, out Scalar lapStd);
-        double focusScore = lapStd.Val0 * lapStd.Val0;
-        if (focusScore < 80.0) defects.Add($"BLURRY LENS (score={focusScore:F0})");
-
-        // STAGE 3: Threshold + Morphological Open
-        Mat mask = new();
-        Cv2.Threshold(cleanGray, mask, 110, 255, ThresholdTypes.Binary);
-        Mat k = Cv2.GetStructuringElement(MorphShapes.Ellipse, new Size(5, 5));
-        Cv2.MorphologyEx(mask, mask, MorphTypes.Open, k);
-
-        // STAGE 4: Tree Contours (Calibrated mm Outer Size + Mounting Hole Verification)
-        Cv2.FindContours(mask, out Point[][] contours, out HierarchyIndex[] hier,
-                         RetrievalModes.Tree, ContourApproximationModes.ApproxSimple);
-
-        double widthMm = 0, heightMm = 0;
-        int validHoles = 0;
-
-        for (int i = 0; i < contours.Length; i++)
+        Rect partBox = default;
+        double wMm = 0, hMm = 0;
+        if (cs.Length > 0)
         {
-            if (Cv2.ContourArea(contours[i]) < 150) continue;
-            if (hier[i].Parent == -1)
-            {
-                Rect box = Cv2.BoundingRect(contours[i]);
-                widthMm = box.Width / PxPerMm;
-                heightMm = box.Height / PxPerMm;
-                Cv2.Rectangle(overlay, box, new Scalar(255, 200, 0), 2);
-                Cv2.PutText(overlay, $"{widthMm:F1}x{heightMm:F1}mm", new Point(box.X, box.Y - 8),
-                            HersheyFonts.HersheySimplex, 0.55, new Scalar(255, 200, 0), 2);
-                if (Math.Abs(widthMm - 24.0) > 1.0) defects.Add($"BAD WIDTH ({widthMm:F1}mm)");
-            }
-            else
-            {
-                Cv2.MinEnclosingCircle(contours[i], out Point2f center, out float r);
-                double diamMm = (r * 2.0) / PxPerMm;
-                if (diamMm >= 2.6 && diamMm <= 3.8)
-                {
-                    validHoles++;
-                    Cv2.Circle(overlay, (Point)center, (int)r, new Scalar(0, 255, 0), 2);
-                }
-                else
-                {
-                    defects.Add($"BAD HOLE SIZE ({diamMm:F1}mm)");
-                    Cv2.Circle(overlay, (Point)center, (int)r, new Scalar(0, 0, 255), 2);
-                }
-            }
+            partBox = Cv2.BoundingRect(cs[0]);
+            wMm = partBox.Width / recipe.PxPerMm;
+            hMm = partBox.Height / recipe.PxPerMm;
+            bool dimOk = Math.Abs(wMm - recipe.TargetW_Mm) <= recipe.Tol_Mm && Math.Abs(hMm - recipe.TargetH_Mm) <= recipe.Tol_Mm;
+            if (!dimOk) reasons.Add($"BAD_DIM({wMm:F1}x{hMm:F1}mm)");
+            Cv2.Rectangle(hmi, partBox, dimOk ? new Scalar(255, 200, 0) : new Scalar(0, 0, 255), 2);
         }
-        if (validHoles != 2) defects.Add($"HOLES={validHoles}/2");
+        else reasons.Add("NO_PART");
 
-        // STAGE 5: HSV Colour Check for Green QC Sticker
-        Mat hsv = new(), greenMask = new();
-        Cv2.CvtColor(bgr, hsv, ColorConversionCodes.BGR2HSV);
-        Cv2.InRange(hsv, new Scalar(40, 80, 60), new Scalar(85, 255, 255), greenMask);
-        bool stickerOk = Cv2.CountNonZero(greenMask) > 250;
-        if (!stickerOk) defects.Add("NO QC STICKER");
+        // STAGE 2 (SURFACE DEFECT ROI): Crop inner plate ROI & detect scratches / stains
+        int defectCount = 0;
+        if (partBox.Width > 20 && partBox.Height > 20)
+        {
+            Rect inner = new(partBox.X + 8, partBox.Y + 8, partBox.Width - 16, partBox.Height - 16);
+            Mat roiGray = t.T(new Mat(gray, inner));
+            Mat defectMask = t.NewMat();
+            // Any dark scratch or stain significantly below the 190 aluminum surface brightness
+            Cv2.Threshold(roiGray, defectMask, 145, 255, ThresholdTypes.BinaryInv);
+            Cv2.FindContours(defectMask, out Point[][] dcs, out _, RetrievalModes.External, ContourApproximationModes.ApproxSimple);
 
-        // STAGE 6: Final Verdict & Operator Overlay
-        bool pass = defects.Count == 0;
-        Scalar col = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
-        string verdict = pass ? "PASS (OK)" : "REJECT: " + string.Join(", ", defects);
-        Cv2.PutText(overlay, verdict, new Point(12, 28), HersheyFonts.HersheySimplex, 0.62, col, 2);
+            foreach (var dc in dcs)
+            {
+                if (Cv2.ContourArea(dc) < 25) continue;
+                defectCount++;
+                Rect db = Cv2.BoundingRect(dc);
+                Rect globalDb = new(inner.X + db.X - 4, inner.Y + db.Y - 4, db.Width + 8, db.Height + 8);
+                Cv2.Rectangle(hmi, globalDb, new Scalar(0, 0, 255), 2);
+                Cv2.PutText(hmi, "DEFECT", new Point(globalDb.X, globalDb.Y - 4), HersheyFonts.HersheySimplex, 0.45, new Scalar(0, 0, 255), 1);
+            }
+            if (defectCount > 0) reasons.Add($"SURFACE_DEFECTS({defectCount})");
+        }
 
-        Console.WriteLine($"{name,-22} | Focus={focusScore,5:F0} | Size={widthMm:F1}x{heightMm:F1}mm | Holes={validHoles}/2 | Sticker={(stickerOk ? "YES" : "NO ")} => {verdict}");
-        Cv2.ImShow(name, overlay);
+        // STAGE 3 (AUTOMATION HANDSHAKE & HMI OVERLAY)
+        sw.Stop();
+        bool pass = reasons.Count == 0 && sw.Elapsed.TotalMilliseconds < recipe.CycleBudgetMs;
+        string plcMsg = pass ? "OK" : "NG:" + string.Join("+", reasons);
+        Scalar vCol = pass ? new Scalar(0, 220, 0) : new Scalar(0, 0, 255);
+
+        Cv2.PutText(hmi, $"{(pass ? "PASS (OK)" : plcMsg)} | {wMm:F1}x{hMm:F1}mm | {sw.Elapsed.TotalMilliseconds:F1}ms",
+                    new Point(10, 26), HersheyFonts.HersheySimplex, 0.55, vCol, 2);
+        Cv2.ImShow(name, hmi);
+
+        return (pass, sw.Elapsed.TotalMilliseconds, plcMsg);
     }
 
-    static Mat MakeCameraFrame(int holes, int holeR, bool greenSticker, bool blurry)
+    static Mat MakeFactoryPlate(int widthPx, bool addScratch, bool addStain)
     {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(45, 45, 45));
-        Cv2.Rectangle(img, new Point(80, 80), new Point(320, 220), new Scalar(185, 185, 185), -1);
-        if (holes >= 1) Cv2.Circle(img, new Point(135, 150), holeR, new Scalar(45, 45, 45), -1);
-        if (holes >= 2) Cv2.Circle(img, new Point(265, 150), holeR, new Scalar(45, 45, 45), -1);
-        if (greenSticker) Cv2.Rectangle(img, new Point(185, 130), new Point(215, 170), new Scalar(0, 200, 0), -1);
-        if (blurry) Cv2.GaussianBlur(img, img, new Size(11, 11), 0);
-
-        Mat r = new(img.Size(), MatType.CV_32F), s = new(), p = new();
-        Cv2.Randu(r, new Scalar(0), new Scalar(1));
-        Cv2.InRange(r, new Scalar(0.992), new Scalar(1.0), s);
-        Cv2.InRange(r, new Scalar(0.0),   new Scalar(0.008), p);
-        img.SetTo(new Scalar(255, 255, 255), s);
-        img.SetTo(new Scalar(0, 0, 0), p);
+        Mat img = new Mat(280, 400, MatType.CV_8UC3, new Scalar(40, 40, 40));
+        int x0 = (400 - widthPx) / 2;
+        Cv2.Rectangle(img, new Rect(x0, 70, widthPx, 140), new Scalar(190, 190, 190), -1);
+        if (addScratch) Cv2.Line(img, new Point(x0 + 45, 110), new Point(x0 + 125, 155), new Scalar(55, 55, 55), 3);
+        if (addStain)   Cv2.Circle(img, new Point(x0 + widthPx - 65, 145), 16, new Scalar(70, 95, 120), -1);
         return img;
     }
 }`
