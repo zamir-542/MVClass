@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <Compile Remove="Learning\**" />
+    <Compile Remove="docker\**" />
   </ItemGroup>
 
   <ItemGroup>

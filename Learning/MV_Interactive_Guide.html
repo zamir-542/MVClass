@@ -4,7 +4,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0e1420" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MV Vision Studio" />
   <title>Industrial Machine Vision in C# — Complete 6-Phase + Capstone Study Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./mv_studio_logo_192.png" />
   <script src="./tailwindcss.min.js"></script>
   <script src="./mv_lessons_data.js"></script>
   <style>
@@ -38,6 +44,8 @@
 
     canvas {
       image-rendering: pixelated;
+      max-width: 100%;
+      height: auto;
     }
 
     .custom-scroll::-webkit-scrollbar {
@@ -50,6 +58,7 @@
       border-radius: 3px;
     }
   </style>
+  <link rel="icon" type="image/x-icon" href="./favicon.ico" />
 </head>
 
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-slate-950">
@@ -63,7 +72,8 @@
         MV</div>
       <div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="font-bold text-sm sm:text-base tracking-tight">Industrial Machine Vision in C# — Complete Study Studio</h1>
+          <h1 class="font-bold text-sm sm:text-base tracking-tight">Industrial Machine Vision in C# — Complete Study
+            Studio</h1>
           <span
             class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono">6
             Phases + Capstone • 25 Chunks • 100% Offline</span>
@@ -288,7 +298,7 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <label
+            <label id="wrap-autosync-vs"
               class="flex items-center gap-1.5 text-xs text-sky-300 cursor-pointer bg-[var(--background)] px-2.5 py-1.5 rounded-md border border-[var(--card-border)]">
               <input id="chk-autosync-vs" type="checkbox" class="accent-sky-400" />
               Auto-Sync `Program.cs`
@@ -301,6 +311,22 @@
           </div>
         </div>
 
+        <div id="cloud-auth-bar"
+          class="hidden flex flex-wrap items-center justify-between gap-2 bg-sky-500/10 p-2.5 rounded-lg border border-sky-500/30">
+          <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+            <span class="text-xs font-semibold text-sky-300 whitespace-nowrap">🔐 Cloud Runner Passcode</span>
+            <input id="cloud-passcode-input" type="password" autocomplete="current-password"
+              placeholder="Enter MV_RUNNER_PASSCODE..."
+              class="flex-1 min-w-[160px] px-2.5 py-1.5 rounded-md bg-[var(--code-bg)] border border-[var(--card-border)] text-xs font-mono text-slate-200 focus:border-sky-400 focus:outline-none" />
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="saveCloudPasscode()"
+              class="px-3 py-1.5 rounded-md bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs cursor-pointer">Unlock</button>
+            <button onclick="clearCloudPasscode()"
+              class="px-2.5 py-1.5 rounded-md bg-[var(--background)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)] hover:text-rose-300 cursor-pointer">Lock</button>
+          </div>
+        </div>
+
         <div
           class="flex flex-wrap items-center justify-between gap-2 bg-[var(--background)] p-2.5 rounded-lg border border-[var(--card-border)]">
           <div class="flex flex-wrap items-center gap-2">
@@ -308,7 +334,7 @@
               class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow cursor-pointer">
               ▶ Run C# Now (Console + Real OpenCV Images)
             </button>
-            <button onclick="syncToVS(false)"
+            <button onclick="syncToVS(false)" id="btn-sync-vs"
               class="px-3 py-2 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/40 font-semibold text-xs cursor-pointer">
               ⚡ Send to Visual Studio (`Program.cs`)
             </button>
@@ -317,7 +343,7 @@
               🪟 Launch Desktop .exe
             </button>
           </div>
-          <button onclick="restoreBackup()"
+          <button onclick="restoreBackup()" id="btn-restore-backup"
             class="px-2.5 py-1 rounded text-[11px] font-mono text-[var(--muted-foreground)] hover:text-amber-300 cursor-pointer">Restore
             Original Program.cs</button>
         </div>
@@ -354,7 +380,11 @@
     let modIdx = 0;
     let chunkIdx = 0;
     let bridgeConnected = false;
-    let checkedItems = new Set(JSON.parse(localStorage.getItem('mvclass_checkpoints_v2') || '[]'));
+    let checkedItems = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem('mvclass_checkpoints_v2') || '[]');
+      if (Array.isArray(saved)) checkedItems = new Set(saved);
+    } catch { }
     const totalCheckpoints = MODULES.reduce((acc, m) => acc + m.checkpoints.length, 0);
 
     function renderSidebar() {
@@ -428,7 +458,7 @@
     }
 
     function fmtInline(s) {
-      return String(s).replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-800/80 text-sky-300 font-mono text-[11px]">$1</code>');
+      return String(s).replace(/`([^`]+)`/g, (_, code) => `<code class="px-1 py-0.5 rounded bg-slate-800/80 text-sky-300 font-mono text-[11px]">${escapeHtml(code)}</code>`);
     }
 
     function selectChunk(ci) {
@@ -468,15 +498,17 @@
       document.getElementById('chunk-check-a').classList.add('hidden');
       document.getElementById('btn-selfcheck').textContent = 'Reveal Answer';
 
-      // Live C# editor
+      // Live C# editor (load saved phone/browser draft if present)
       document.getElementById('editor-heading').textContent = `Live C# Runner — ${c.tab}`;
-      document.getElementById('ch-code').value = c.code;
+      const drafts = getCodeDrafts();
+      const draftKey = `${m.id}-${ci}`;
+      document.getElementById('ch-code').value = (draftKey in drafts) ? drafts[draftKey] : c.code;
       document.getElementById('vs-image-gallery-wrap').classList.add('hidden');
       document.getElementById('vs-run-output').textContent = `Loaded ${c.tab}. Click "▶ Run C# Now (Console + Real OpenCV Images)" to run on .NET 10!`;
       document.getElementById('vs-run-meta').textContent = 'Ready';
 
       const auto = document.getElementById('chk-autosync-vs');
-      if (bridgeConnected && auto && auto.checked) syncToVS(true);
+      if (bridgeConnected && !cloudMode && auto && auto.checked) syncToVS(true);
     }
 
     function toggleSelfCheck() {
@@ -487,9 +519,86 @@
       b.textContent = h ? 'Hide Answer' : 'Reveal Answer';
     }
 
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let cloudMode = false;
+    const DRAFTS_STORAGE_KEY = 'mvclass_code_drafts_v1';
+
+    // Remove legacy plaintext passcode key if an older version stored it
+    localStorage.removeItem('mvclass_cloud_passcode');
+
+    function getCodeDrafts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DRAFTS_STORAGE_KEY) || '{}');
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCurrentDraft() {
+      const m = MODULES[modIdx];
+      if (!m) return;
+      const drafts = getCodeDrafts();
+      const key = `${m.id}-${chunkIdx}`;
+      const val = document.getElementById('ch-code').value;
+      if (val === m.chunks[chunkIdx].code) delete drafts[key];
+      else drafts[key] = val;
+      localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
+    }
+
+    async function saveCloudPasscode() {
+      const inp = document.getElementById('cloud-passcode-input');
+      const val = (inp ? inp.value : '').trim();
+      if (!val) return;
+      const out = document.getElementById('vs-run-output');
+      const meta = document.getElementById('vs-run-meta');
+      try {
+        const r = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: val })
+        });
+        const d = await r.json();
+        if (r.ok && d.authenticated) {
+          if (inp) inp.value = '';
+          meta.textContent = '🟢 Session Unlocked';
+        } else {
+          meta.textContent = r.status === 429 ? '⏳ Rate Limited' : '🔒 Invalid Passcode';
+          if (out) out.textContent = d.error || 'Authentication failed.';
+        }
+      } catch {
+        meta.textContent = '✗ Runner Offline';
+      }
+      await checkBridge();
+    }
+
+    async function clearCloudPasscode() {
+      const inp = document.getElementById('cloud-passcode-input');
+      if (inp) inp.value = '';
+      try {
+        await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      } catch { }
+      await checkBridge();
+    }
+
     function navigateModule(d) { selectModule(Math.max(0, Math.min(MODULES.length - 1, modIdx + d))); }
     function toggleTheme() { document.documentElement.classList.toggle('light'); document.documentElement.classList.toggle('dark'); }
-    function resetChunkCode() { document.getElementById('ch-code').value = MODULES[modIdx].chunks[chunkIdx].code; }
+    function resetChunkCode() {
+      const m = MODULES[modIdx];
+      if (!m) return;
+      const drafts = getCodeDrafts();
+      delete drafts[`${m.id}-${chunkIdx}`];
+      localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(drafts));
+      document.getElementById('ch-code').value = m.chunks[chunkIdx].code;
+    }
     function copyChunkCode() {
       navigator.clipboard.writeText(document.getElementById('ch-code').value);
       const b = document.getElementById('btn-copy-code'); b.textContent = '✓ Copied';
@@ -497,18 +606,45 @@
     }
 
     // ============================================================================
-    // LOCAL BRIDGE API
+    // LOCAL / CLOUD BRIDGE API
     // ============================================================================
     async function checkBridge() {
       const badge = document.getElementById('vs-bridge-badge');
+      const authBar = document.getElementById('cloud-auth-bar');
+      const desktopIds = ['wrap-autosync-vs', 'btn-sync-vs', 'btn-run-windows', 'btn-restore-backup'];
       try {
-        const r = await fetch('/api/status'); if (!r.ok) throw new Error();
+        const r = await fetch('/api/status');
+        if (!r.ok) throw new Error();
+        const d = await r.json();
         bridgeConnected = true;
-        badge.textContent = '🟢 Linked to Visual Studio (Program.cs)';
-        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        cloudMode = d.mode === 'cloud';
+
+        desktopIds.forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('hidden', cloudMode);
+        });
+        if (authBar) authBar.classList.toggle('hidden', !cloudMode);
+
+        if (cloudMode) {
+          if (!d.authConfigured) {
+            badge.textContent = '⚠️ Cloud Runner Locked (Set MV_RUNNER_PASSCODE Env Var)';
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+          } else if (d.authenticated) {
+            badge.textContent = '🟢 Cloud .NET 10 Runner (Unlocked)';
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          } else {
+            badge.textContent = '🔒 Cloud .NET 10 Runner (Passcode Required)';
+            badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40';
+          }
+        } else {
+          badge.textContent = '🟢 Linked to Visual Studio (Program.cs)';
+          badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        }
       } catch {
         bridgeConnected = false;
-        badge.textContent = '⚪ Offline Study Mode (Run Start_MV_Academy.bat for Live C#)';
+        cloudMode = false;
+        if (authBar) authBar.classList.add('hidden');
+        badge.textContent = '⚪ Offline Study Mode (Lessons + Visual Sandboxes Ready)';
         badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
       }
     }
@@ -536,19 +672,57 @@
       meta.textContent = 'Compiling & running .NET 10 + OpenCvSharp...';
       out.textContent = '> Compiling and executing on MVLessons.csproj...';
       try {
-        const r = await fetch('/api/run-csharp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chapterId: MODULES[modIdx].id, code, mode }) });
+        const r = await fetch('/api/run-csharp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chapterId: MODULES[modIdx].id, code, mode })
+        });
         const d = await r.json();
+        if (r.status === 401 || r.status === 429 || r.status === 503) {
+          gw.classList.add('hidden');
+          meta.textContent = r.status === 401 ? '🔒 Passcode Required' : (r.status === 429 ? '⏳ Rate Limited' : '⚠️ Runner Not Configured');
+          out.textContent = d.error || 'Authentication required to run C# on the cloud runner.';
+          if (r.status === 401) {
+            const inp = document.getElementById('cloud-passcode-input');
+            if (inp) inp.focus();
+          }
+          await checkBridge();
+          return;
+        }
         if (d.ok) {
-          meta.textContent = `✓ Exit Code 0 (${d.elapsedMs} ms) • Synced with Program.cs`;
+          meta.textContent = `✓ Exit Code 0 (${d.elapsedMs} ms) • ${cloudMode ? 'Cloud Linux .NET 10' : 'Synced with Program.cs'}`;
           out.textContent = (d.stdout && d.stdout.trim()) ? d.stdout : '[Completed with Exit Code 0]';
           if (d.images && d.images.length > 0) {
             gw.classList.remove('hidden');
-            document.getElementById('vs-img-count').textContent = `${d.images.length} OpenCV image(s) — click to zoom`;
-            gal.innerHTML = d.images.map(im => `
-          <a href="${im.url}" target="_blank" class="block bg-[var(--card)] border border-[var(--card-border)] hover:border-emerald-400 rounded-lg overflow-hidden transition">
-            <div class="px-2.5 py-1.5 bg-[var(--background)] border-b border-[var(--card-border)] text-[11px] font-mono text-emerald-300 truncate">${im.title} ↗</div>
-            <div class="p-2 flex items-center justify-center bg-black/50 min-h-[130px]"><img src="${im.url}" class="max-h-52 w-auto object-contain rounded" /></div>
-          </a>`).join('');
+            gal.innerHTML = '';
+            let renderedCount = 0;
+            d.images.forEach(im => {
+              if (!im || typeof im.url !== 'string' || !im.url.startsWith('/.live_outputs/')) return;
+              renderedCount++;
+              const link = document.createElement('a');
+              link.href = im.url;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.className = 'block bg-[var(--card)] border border-[var(--card-border)] hover:border-emerald-400 rounded-lg overflow-hidden transition';
+
+              const hdr = document.createElement('div');
+              hdr.className = 'px-2.5 py-1.5 bg-[var(--background)] border-b border-[var(--card-border)] text-[11px] font-mono text-emerald-300 truncate';
+              hdr.textContent = `${im.title || 'output'} ↗`;
+
+              const wrap = document.createElement('div');
+              wrap.className = 'p-2 flex items-center justify-center bg-black/50 min-h-[130px]';
+
+              const img = document.createElement('img');
+              img.src = im.url;
+              img.alt = String(im.title || 'output');
+              img.className = 'max-h-52 w-auto object-contain rounded';
+
+              wrap.appendChild(img);
+              link.appendChild(hdr);
+              link.appendChild(wrap);
+              gal.appendChild(link);
+            });
+            document.getElementById('vs-img-count').textContent = `${renderedCount} OpenCV image(s) — click to zoom`;
           } else gw.classList.add('hidden');
         } else {
           gw.classList.add('hidden');
@@ -556,8 +730,10 @@
           out.textContent = `[BUILD / RUNTIME ERROR]\n${d.stdout || ''}\n${d.stderr || d.error || ''}`.trim();
         }
       } catch {
-        meta.textContent = '✗ Bridge Offline';
-        out.textContent = 'Start Learning\\Start_MV_Academy.bat to run C# live from the browser.';
+        meta.textContent = '✗ Runner Offline';
+        out.textContent = cloudMode
+          ? 'Could not reach Cloud C# runner (Cloud server may be waking up (~30-50s on Render free tier) or offline). Your edited C# draft is saved locally.'
+          : 'Open MV Vision Studio on Desktop to run C# live from the browser.';
       } finally {
         document.getElementById('btn-run-console').disabled = false;
         document.getElementById('btn-run-windows').disabled = false;
@@ -566,7 +742,11 @@
 
     async function restoreBackup() {
       try {
-        const r = await fetch('/api/restore-backup', { method: 'POST', body: '{}' });
+        const r = await fetch('/api/restore-backup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}'
+        });
         const d = await r.json();
         document.getElementById('vs-run-output').textContent = d.message || d.error;
       } catch { document.getElementById('vs-run-output').textContent = 'Bridge offline.'; }
@@ -795,8 +975,13 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      const codeEl = document.getElementById('ch-code');
+      if (codeEl) codeEl.addEventListener('input', saveCurrentDraft);
       selectModule(0);
       await checkBridge();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => { });
+      }
     });
   </script>
 </body>

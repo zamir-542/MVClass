@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: mv-vision-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/status
+    envVars:
+      - key: MV_MODE
+        value: cloud
+      - key: MV_RUNNER_PASSCODE
+        sync: false

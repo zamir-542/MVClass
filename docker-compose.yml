@@ -1,0 +1,14 @@
+services:
+  mv-vision-studio:
+    build: .
+    ports:
+      - "127.0.0.1:7860:7860"
+    environment:
+      MV_MODE: cloud
+      MV_HOST: 0.0.0.0
+      PORT: 7860
+      MV_RUNNER_PASSCODE: ${MV_RUNNER_PASSCODE:-}
+    mem_limit: 512m
+    cpus: "0.5"
+    security_opt:
+      - no-new-privileges:true

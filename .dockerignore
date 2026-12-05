@@ -1,0 +1,16 @@
+.git
+.vs
+bin
+obj
+__pycache__
+*.pyc
+.env
+.env.*
+secrets.*
+Learning/.live_outputs
+Learning/*.backup
+Learning/*.pdf
+Learning/*.zip
+Learning/Launch_MV_Studio.pyw
+Learning/Start_MV_Academy.bat
+Learning/mv_studio_icon.ico

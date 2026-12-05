@@ -97,6 +97,24 @@ The local bridge server (`Learning/mv_bridge_server.py`) binds strictly to **`12
 
 ---
 
+## Run Free on Your Phone (Render Free Docker + Installable PWA)
+
+Want to edit C# code, run real `.NET 10` + `OpenCvSharp4` outputs, and use all interactive labs from your phone anywhere—100% free with no credit card and your laptop off?
+
+1. **Create a Free Account:** Sign up at [Render](https://render.com) using GitHub (no credit card required).
+2. **Deploy Directly from GitHub:** Click **New + → Blueprint** (or **Web Service**), connect `zamir-542/MVClass`, and Render reads [`render.yaml`](render.yaml) + [`Dockerfile`](Dockerfile) automatically on the **Free** plan.
+3. **Set Your Runner Passcode:** When prompted for `MV_RUNNER_PASSCODE` (or under **Environment**), enter any private passcode (8+ characters). Without this variable, the cloud runner stays safely locked (`503`).
+4. **Install on Your Phone:** Open your `https://<your-service>.onrender.com` URL on Android Chrome or iOS Safari → tap **Add to Home Screen** to install **MV Vision Studio** with your custom logo icon. Enter your `MV_RUNNER_PASSCODE` once in the **Cloud Runner Passcode** box and tap **Unlock**. *(Note: Render free tier sleeps after 15 minutes of inactivity and wakes in ~30–50 seconds.)*
+
+To test the exact 512 MB Render memory ceiling locally first (bound strictly to `127.0.0.1:7860`):
+
+```bash
+cp .env.example .env   # set a real MV_RUNNER_PASSCODE
+docker compose up --build
+```
+
+---
+
 ## License
 
 For personal learning and educational use.

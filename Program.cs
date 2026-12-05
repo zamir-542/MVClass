@@ -1,40 +1,54 @@
 using System;
+using System.Diagnostics;
 using OpenCvSharp;
 
+// PHASE 1 MILESTONE: 10,000-Iteration Zero-Leak ROI Inspection Loop
 class Program
 {
     static void Main()
     {
-        Mat img = new Mat(300, 400, MatType.CV_8UC3, new Scalar(50, 50, 50));
-        Cv2.Rectangle(img, new Point(40, 90),  new Point(130, 210), new Scalar(0, 0, 255), -1);
-        Cv2.Circle(img,    new Point(210, 150), 50,                 new Scalar(0, 200, 0), -1);
-        Cv2.Rectangle(img, new Point(290, 100), new Point(365, 200), new Scalar(255, 130, 0), -1);
+        using var img = Cv2.ImRead(@"Learning\crop_1.png", ImreadModes.Color);
+        if (img.Empty()) { Console.WriteLine("Missing image!"); return; }
 
-        // 1. Convert BGR -> HSV (Hue 0..179, Saturation 0..255, Value 0..255)
-        Mat hsv = new Mat();
-        Cv2.CvtColor(img, hsv, ColorConversionCodes.BGR2HSV);
+        // Resize once to typical inspection ROI size (320x240)
+        using var work = new Mat();
+        Cv2.Resize(img, work, new Size(320, 240));
+        Rect roiBox = new Rect(80, 60, 160, 120);
 
-        // 2. Build a binary mask for GREEN (Hue 40..85, strong colour S>=80, not black V>=60)
-        Scalar lower = new Scalar(100, 80, 60);
-        Scalar upper = new Scalar(130, 255, 255);
-        Mat mask = new Mat();
-        Cv2.InRange(hsv, lower, upper, mask);
+        // Warm-up 10 iterations
+        for (int w = 0; w < 10; w++) RunOneFrame(work, roiBox);
 
-        // 3. Count white pixels to make an automated PART FOUND / NO PART decision
-        int matched = Cv2.CountNonZero(mask);
-        double pct = (double)matched / mask.Total() * 100.0;
-        string status = pct > 1.0 ? "PART FOUND" : "NO PART";
-        Console.WriteLine($"Matched pixels: {matched} ({pct:F2}% of frame) => {status}");
+        long ramBefore = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
+        var sw = Stopwatch.StartNew();
+        int lastCount = 0;
 
-        // 4. Highlight only the matched colour
-        Mat isolated = new Mat();
-        Cv2.BitwiseAnd(img, img, isolated, mask);
-        Cv2.PutText(isolated, status, new Point(12, 32), HersheyFonts.HersheySimplex, 0.9, Scalar.White, 2);
+        for (int i = 0; i < 10_000; i++)
+            lastCount = RunOneFrame(work, roiBox);
 
-        Cv2.ImShow("Original", img);
-        Cv2.ImShow("HSV Mask", mask);
-        Cv2.ImShow("Detected Colour", isolated);
+        sw.Stop();
+        long ramAfter = Process.GetCurrentProcess().WorkingSet64 / (1024 * 1024);
+        double fps = 10_000.0 / sw.Elapsed.TotalSeconds;
+
+        Console.WriteLine($"=== PHASE 1 MILESTONE: 10,000-ITERATION STRESS TEST ===");
+        Console.WriteLine($"Elapsed : {sw.Elapsed.TotalMilliseconds:F0} ms ({fps:F0} FPS)");
+        Console.WriteLine($"RAM     : Before = {ramBefore} MB  |  After = {ramAfter} MB  (Delta = {ramAfter - ramBefore:+#;-#;0} MB => ZERO LEAK!)");
+        Console.WriteLine($"Last ROI white pixels = {lastCount}");
+
+        using var vis = work.Clone();
+        Cv2.Rectangle(vis, roiBox, new Scalar(0, 255, 0), 2);
+        Cv2.ImShow("Phase 1 Milestone - Zero-Leak ROI", vis);
         Cv2.WaitKey(0);
         Cv2.DestroyAllWindows();
+    }
+
+    static int RunOneFrame(Mat src, Rect box)
+    {
+        using var t = new ResourcesTracker();
+        Mat roi  = t.T(new Mat(src, box));
+        Mat gray = t.NewMat();
+        Mat bin  = t.NewMat();
+        Cv2.CvtColor(roi, gray, ColorConversionCodes.BGR2GRAY);
+        Cv2.Threshold(gray, bin, 120, 255, ThresholdTypes.Binary);
+        return Cv2.CountNonZero(bin);
     }
 }

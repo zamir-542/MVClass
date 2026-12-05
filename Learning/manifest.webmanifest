@@ -1,0 +1,24 @@
+{
+  "name": "MV Vision Studio",
+  "short_name": "MV Vision",
+  "description": "Industrial Machine Vision in C# & OpenCvSharp Study Studio",
+  "start_url": "./MV_Interactive_Guide.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0e1420",
+  "icons": [
+    {
+      "src": "./mv_studio_logo_192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./mv_studio_logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
